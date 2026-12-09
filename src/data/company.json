@@ -1,0 +1,22 @@
+{
+  "id": "alfa-advisory-mi",
+  "name": "Alfa Advisory",
+  "site": "sede di Milano",
+  "address": "Via Fiori Chiari 12, Milano",
+  "deliveryPoint": "Reception, piano terra",
+  "employeesEnrolled": 120,
+  "hrContact": "Ufficio Persone & Workplace",
+  "rules": {
+    "budgetPerDinner": 30,
+    "minimumStayLabel": "dalle 20:00",
+    "orderDeadline": "18:30",
+    "deliveryTime": "20:30",
+    "activeDays": [1, 2, 3, 4, 5],
+    "monthlyBudget": 18000
+  },
+  "billing": {
+    "vatRate": 0.10,
+    "serviceFeePerDinner": 1.5,
+    "invoicePrefix": "FFB-2026"
+  }
+}

@@ -1,0 +1,57 @@
+[
+  {
+    "id": "trattoria-rossi",
+    "name": "Trattoria Rossi",
+    "cuisine": "Cucina milanese di casa",
+    "area": "Porta Romana",
+    "nights": [1, 4],
+    "commission": 0.18,
+    "pickupTime": "20:05",
+    "color": "#C2410C",
+    "since": "marzo 2026"
+  },
+  {
+    "id": "bowl-lab",
+    "name": "Bowl Lab",
+    "cuisine": "Bowl e poke",
+    "area": "Isola",
+    "nights": [1, 3, 5],
+    "commission": 0.16,
+    "pickupTime": "20:00",
+    "color": "#0E7490",
+    "since": "aprile 2026"
+  },
+  {
+    "id": "osteria-del-borgo",
+    "name": "Osteria del Borgo",
+    "cuisine": "Cucina toscana",
+    "area": "Navigli",
+    "nights": [2, 5],
+    "commission": 0.17,
+    "pickupTime": "20:00",
+    "color": "#854D0E",
+    "since": "febbraio 2026"
+  },
+  {
+    "id": "verde-cucina",
+    "name": "Verde Cucina",
+    "cuisine": "Vegetariano e vegetale",
+    "area": "Città Studi",
+    "nights": [2, 4],
+    "commission": 0.15,
+    "pickupTime": "20:10",
+    "color": "#15803D",
+    "since": "maggio 2026"
+  },
+  {
+    "id": "il-pescato",
+    "name": "Il Pescato",
+    "cuisine": "Pesce del giorno",
+    "area": "Paolo Sarpi",
+    "nights": [3, 4],
+    "commission": 0.2,
+    "pickupTime": "20:00",
+    "color": "#1D4ED8",
+    "since": "giugno 2026"
+  }
+]
