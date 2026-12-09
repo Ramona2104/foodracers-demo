@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Icon, Tag } from '../components/ui.jsx'
+import { CornerBlob, Icon, RoundBlob, Tag } from '../components/ui.jsx'
 import {
   ALLERGENS, DIETS, FILTER_TAGS, INTOLERANCES, TASTES, SAMPLE_PROFILE, TONIGHT,
   company, fmtEur, fmtTime, restaurantById, toMin, tonightDishes, tonightRestaurants,
@@ -32,10 +32,12 @@ export default function Employee(props) {
   const current = screen
 
   return (
-    <div className="mx-auto grid max-w-[1180px] items-start gap-8 px-4 py-6 sm:px-6 lg:grid-cols-[minmax(0,1fr)_420px] lg:gap-12">
-      <aside className="order-2 lg:order-1 lg:pt-6">
-        <h1 className="text-[40px] font-extrabold leading-[1.05] tracking-[-0.02em] [text-wrap:balance]">
-          La cena in ufficio, sicura per te e pagata dall&rsquo;azienda
+    <div className="relative">
+    <CornerBlob className="pointer-events-none absolute left-0 top-0 hidden w-[230px] 2xl:block" />
+    <div className="relative mx-auto grid max-w-[1180px] items-start gap-8 px-4 py-6 sm:px-6 lg:grid-cols-[minmax(0,1fr)_440px] lg:gap-12">
+      <aside className="order-2 lg:order-1 lg:pt-10">
+        <h1 className="text-[clamp(34px,3.6vw,48px)] font-bold leading-[1.08] [text-wrap:balance]">
+          La cena in ufficio, sicura e <span className="text-brand">pagata dall&rsquo;azienda</span>
         </h1>
         <p className="mt-3 max-w-[560px] text-[18px] text-muted">
           Giulia lavora fino a tardi da Alfa Advisory. Ordina entro le 18:30 dai ristoranti di turno stasera e riceve la cena in reception alle 20:30.
@@ -48,9 +50,9 @@ export default function Employee(props) {
               <li key={s.id}>
                 <button
                   onClick={() => setScreen(s.id)}
-                  className={`flex w-full items-start gap-4 rounded-2xl border p-4 text-left transition ${active ? 'border-ink bg-white' : 'border-line bg-white/60 hover:bg-white'}`}
+                  className={`flex w-full items-start gap-4 rounded-[24px] border-2 bg-white p-4 text-left transition ${active ? 'border-brand shadow-[0_8px_30px_rgba(235,64,37,0.14)]' : 'border-line hover:border-brand/40'}`}
                 >
-                  <span className={`grid size-10 shrink-0 place-items-center rounded-full text-[17px] font-extrabold ${done ? 'bg-leaf text-white' : active ? 'bg-brand text-white' : 'bg-paper text-muted'}`}>
+                  <span className={`grid size-10 shrink-0 place-items-center rounded-full text-[17px] font-bold ${done ? 'bg-leaf text-white' : active ? 'bg-brand text-white' : 'bg-paper text-muted'}`}>
                     {done ? <Icon name="check" size={20} stroke={3} /> : s.n}
                   </span>
                   <span>
@@ -68,15 +70,16 @@ export default function Employee(props) {
             ['1', 'consegna unica in sede'],
             ['1', 'fattura al mese'],
           ].map(([v, l]) => (
-            <div key={l} className="rounded-2xl bg-white p-3">
-              <div className="text-[26px] font-extrabold text-brand">{v}</div>
+            <div key={l} className="rounded-[24px] bg-paper p-3">
+              <div className="text-[26px] font-bold text-brand">{v}</div>
               <div className="text-[14px] leading-snug text-muted">{l}</div>
             </div>
           ))}
         </div>
       </aside>
 
-      <div className="order-1 flex justify-center lg:order-2">
+      <div className="relative order-1 flex justify-center lg:order-2">
+        <RoundBlob className="pointer-events-none absolute left-1/2 top-1/2 hidden w-[660px] max-w-none -translate-x-[46%] -translate-y-1/2 sm:block" />
         <Phone clock={props.clock}>
           <div className="relative flex h-full flex-col">
             <div className="min-h-0 flex-1 overflow-y-auto no-scrollbar" id="phone-scroll">
@@ -104,12 +107,13 @@ export default function Employee(props) {
         </Phone>
       </div>
     </div>
+    </div>
   )
 }
 
 function Phone({ clock, children }) {
   return (
-    <div className="relative w-[392px] max-w-full rounded-[54px] bg-ink p-[11px] shadow-[0_30px_60px_-30px_rgba(27,23,20,.55)]">
+    <div className="relative w-[392px] max-w-full rounded-[54px] bg-ink p-[11px] shadow-[0_34px_60px_-24px_rgba(0,0,0,.45)]">
       <div className="relative h-[min(800px,calc(100vh-170px))] min-h-[640px] overflow-hidden rounded-[44px] bg-white">
         <div className="flex h-11 items-center justify-between px-7 text-[14px] font-bold">
           <span className="tnum">{fmtTime(clock)}</span>
@@ -133,7 +137,7 @@ function TabBar({ screen, setScreen, badge }) {
   return (
     <nav className="grid grid-cols-3 border-t border-line bg-white pb-3 pt-1.5">
       {tabs.map((t) => (
-        <button key={t.id} onClick={() => setScreen(t.id)} className={`relative flex min-h-12 flex-col items-center justify-center text-[12px] font-bold ${screen === t.id ? 'text-brand' : 'text-muted'}`}>
+        <button key={t.id} onClick={() => setScreen(t.id)} className={`relative flex min-h-12 flex-col items-center justify-center text-[12px] font-medium ${screen === t.id ? 'text-brand' : 'text-muted'}`}>
           <Icon name={t.icon} size={22} />
           {t.label}
           {t.id === 'order' && badge && (
@@ -157,22 +161,25 @@ function Home(props) {
 
   return (
     <div>
-      <div className="bg-brand px-5 pb-5 pt-2 text-white">
-        <div className="text-[15px] font-semibold opacity-90 first-letter:uppercase">{TONIGHT.label}</div>
-        <div className="text-[28px] font-extrabold leading-tight tracking-[-0.02em]">Ciao Giulia</div>
-        <div className="mt-3 grid grid-cols-2 gap-2">
-          <div className="rounded-2xl bg-white/15 p-3">
-            <div className="text-[12px] font-semibold opacity-90">Budget stasera</div>
-            <div className="tnum text-[22px] font-extrabold">{fmtEur(budget)}</div>
+      <div className="relative overflow-hidden px-5 pb-4 pt-2">
+        <CornerBlob className="pointer-events-none absolute -right-2 -top-1 w-[130px] -scale-x-100" />
+        <div className="relative text-[15px] font-medium text-muted first-letter:uppercase">{TONIGHT.label}</div>
+        <div className="relative text-[30px] font-bold leading-tight">
+          Ciao <span className="text-brand">Giulia</span>
+        </div>
+        <div className="relative mt-3 grid grid-cols-2 gap-2">
+          <div className="rounded-[20px] bg-brand p-3 text-white">
+            <div className="text-[12px] font-medium opacity-90">Budget stasera</div>
+            <div className="tnum text-[22px] font-bold">{fmtEur(budget)}</div>
           </div>
-          <div className="rounded-2xl bg-white/15 p-3">
-            <div className="text-[12px] font-semibold opacity-90">Ordina entro le 18:30</div>
-            <div className="tnum text-[22px] font-extrabold">
+          <div className="rounded-[20px] bg-paper p-3">
+            <div className="text-[12px] font-medium text-muted">Ordina entro le 18:30</div>
+            <div className="tnum text-[22px] font-bold">
               {closed ? 'Chiuso' : left >= 60 ? `${Math.floor(left / 60)} h ${left % 60} min` : `${left} min`}
             </div>
           </div>
         </div>
-        <div className="mt-2 flex items-center gap-2 rounded-2xl bg-white px-3 py-2 text-[14px] font-semibold text-ink">
+        <div className="relative mt-2 flex items-center gap-2 rounded-full border border-line px-3 py-2 text-[14px] font-medium text-ink">
           <Icon name="truck" size={18} className="text-brand" />
           Consegna in sede alle 20:30 · {company.deliveryPoint}
         </div>
@@ -188,7 +195,7 @@ function Home(props) {
       <Companion {...props} closed={closed} />
 
       <div className="px-4 pb-6 pt-2">
-        <h2 className="text-[20px] font-extrabold tracking-[-0.01em]">Di turno stasera</h2>
+        <h2 className="text-[20px] font-bold">Di turno stasera</h2>
         <p className="text-[14px] text-muted">{tonightRestaurants.length} ristoranti indipendenti, consegna unica alle 20:30</p>
         <div className="-mx-4 mt-3 flex gap-2 overflow-x-auto px-4 pb-1 no-scrollbar">
           {FILTER_TAGS.map((t) => (
@@ -196,7 +203,7 @@ function Home(props) {
               key={t}
               onClick={() => toggle(t)}
               aria-pressed={filters.includes(t)}
-              className={`min-h-9 shrink-0 rounded-full border px-3 text-[14px] font-semibold ${filters.includes(t) ? 'border-ink bg-ink text-white' : 'border-line bg-white text-ink'}`}
+              className={`min-h-9 shrink-0 rounded-full border px-3 text-[14px] font-semibold ${filters.includes(t) ? 'border-brand bg-brand text-white' : 'border-line bg-white text-ink'}`}
             >
               {t}
             </button>
@@ -207,7 +214,7 @@ function Home(props) {
           return (
             <div key={r.id} className="mt-5">
               <div className="flex items-baseline justify-between gap-2">
-                <h3 className="text-[17px] font-extrabold">{r.name}</h3>
+                <h3 className="text-[17px] font-bold">{r.name}</h3>
                 <span className="text-[13px] text-muted">{r.cuisine}</span>
               </div>
               {list.length === 0 && <p className="mt-2 text-[14px] text-muted">Nessun piatto con questi filtri.</p>}
@@ -218,11 +225,11 @@ function Home(props) {
                     <button
                       key={d.id}
                       onClick={() => openDish({ dish: d, mods: c.autoMods || [] })}
-                      className={`rounded-2xl border border-line p-3 text-left transition hover:border-ink ${c.ok ? 'bg-white' : 'bg-paper'}`}
+                      className={`rounded-[20px] border border-line p-3 text-left shadow-[0_4px_18px_rgba(0,0,0,0.05)] transition hover:border-brand ${c.ok ? 'bg-white' : 'bg-paper'}`}
                     >
                       <div className="flex items-start justify-between gap-3">
                         <span className={`text-[16px] font-bold leading-snug ${c.ok ? '' : 'text-muted'}`}>{d.name}</span>
-                        <span className="tnum whitespace-nowrap text-[16px] font-extrabold">{fmtEur(d.price)}</span>
+                        <span className="tnum whitespace-nowrap text-[16px] font-bold">{fmtEur(d.price)}</span>
                       </div>
                       <div className="mt-1 flex flex-wrap items-center gap-1">
                         <span className="mr-1 whitespace-nowrap text-[13px] text-muted">~{d.kcal} kcal</span>
@@ -285,18 +292,18 @@ function Companion({ profile, consent, budget, llm, openDish, closed, order, set
     <div className="px-4 pt-4" id="companion">
       <div className="rounded-3xl border border-line bg-paper p-3">
         <div className="flex items-center gap-2 px-1 pb-2">
-          <span className="grid size-8 place-items-center rounded-full bg-ink text-white">
+          <span className="grid size-9 place-items-center rounded-full bg-brand text-white">
             <Icon name="spark" size={18} />
           </span>
           <div className="leading-tight">
-            <div className="text-[16px] font-extrabold">Companion</div>
+            <div className="text-[16px] font-bold">Companion</div>
             <div className="text-[12px] font-semibold text-muted">{consent ? 'Usa il tuo profilo My Diet' : 'My Diet non attivo'}</div>
           </div>
         </div>
         <div className="grid gap-2">
           {msgs.map((m, i) => (
             <div key={i} className={`rise ${m.from === 'me' ? 'justify-self-end' : ''}`}>
-              <div className={`max-w-[290px] rounded-2xl px-3 py-2 text-[15px] leading-snug ${m.from === 'me' ? 'rounded-br-md bg-ink text-white' : 'rounded-bl-md bg-white'}`}>
+              <div className={`max-w-[290px] rounded-2xl px-3 py-2 text-[15px] leading-snug ${m.from === 'me' ? 'rounded-br-md bg-brand text-white' : 'rounded-bl-md bg-white'}`}>
                 {m.text}
               </div>
               {m.picks?.length > 0 && (
@@ -324,7 +331,7 @@ function Companion({ profile, consent, budget, llm, openDish, closed, order, set
         )}
         <div className="mt-3 flex flex-wrap gap-1.5">
           {SUGGESTIONS.map((s) => (
-            <button key={s} onClick={() => ask(s)} disabled={busy} className="min-h-9 rounded-full border border-brand/40 bg-white px-3 text-left text-[14px] font-semibold text-brand-dark hover:bg-brand-soft">
+            <button key={s} onClick={() => ask(s)} disabled={busy} className="min-h-9 rounded-full border border-brand bg-white px-3 text-left text-[14px] font-medium text-brand hover:bg-brand hover:text-white">
               {s}
             </button>
           ))}
@@ -341,7 +348,7 @@ function Companion({ profile, consent, budget, llm, openDish, closed, order, set
             value={input}
             onChange={(e) => setInput(e.target.value)}
             placeholder="Scrivi cosa ti va…"
-            className="min-h-11 flex-1 rounded-full border border-line bg-white px-4 text-[16px] outline-none focus:border-ink"
+            className="min-h-11 flex-1 rounded-full border border-line bg-white px-4 text-[16px] outline-none focus:border-brand"
           />
           <button type="submit" aria-label="Invia" className="grid size-11 place-items-center rounded-full bg-brand text-white">
             <Icon name="send" size={18} />
@@ -359,13 +366,13 @@ function PickCard({ pick, budget, onOrder, disabled }) {
   const { dish, mods } = pick
   const r = restaurantById[dish.restaurantId]
   return (
-    <div className="rounded-2xl border border-line bg-white p-3">
+    <div className="rounded-[20px] border border-line bg-white p-3 shadow-[0_4px_18px_rgba(0,0,0,0.05)]">
       <div className="flex items-start justify-between gap-2">
         <div>
-          <div className="text-[16px] font-extrabold leading-snug">{dish.name}</div>
+          <div className="text-[16px] font-bold leading-snug">{dish.name}</div>
           <div className="text-[13px] font-semibold text-muted">{r.name}</div>
         </div>
-        <div className="tnum whitespace-nowrap text-[17px] font-extrabold">{fmtEur(dish.price)}</div>
+        <div className="tnum whitespace-nowrap text-[17px] font-bold">{fmtEur(dish.price)}</div>
       </div>
       <div className="mt-1.5 flex flex-wrap items-center gap-1">
         <span className="mr-1 whitespace-nowrap text-[13px] text-muted">~{dish.kcal} kcal</span>
@@ -393,7 +400,7 @@ function CartBar({ cart, budget, onOpen }) {
     <div className="border-t border-line bg-white px-4 py-2">
       <button onClick={onOpen} className="flex min-h-12 w-full items-center justify-between rounded-full bg-brand px-5 text-white">
         <span className="text-[15px] font-bold">{cart.length === 1 ? '1 piatto' : `${cart.length} piatti`} · vai all&rsquo;ordine</span>
-        <span className="tnum text-[16px] font-extrabold">{fmtEur(total)} / {fmtEur(budget)}</span>
+        <span className="tnum text-[16px] font-bold">{fmtEur(total)} / {fmtEur(budget)}</span>
       </button>
     </div>
   )
@@ -423,14 +430,14 @@ function DishSheet({ sheet, profile, consent, budget, cart, order, clock, onClos
         <div className="flex items-start justify-between gap-3">
           <div>
             <div className="text-[13px] font-bold text-brand">{r.name}</div>
-            <h3 className="text-[22px] font-extrabold leading-tight tracking-[-0.01em]">{dish.name}</h3>
+            <h3 className="text-[22px] font-bold leading-tight">{dish.name}</h3>
           </div>
           <button onClick={onClose} aria-label="Chiudi" className="grid size-10 shrink-0 place-items-center rounded-full bg-paper">
             <Icon name="x" size={18} />
           </button>
         </div>
         <div className="mt-2 flex flex-wrap items-center gap-1.5">
-          <span className="tnum text-[18px] font-extrabold">{fmtEur(dish.price)}</span>
+          <span className="tnum text-[18px] font-bold">{fmtEur(dish.price)}</span>
           <span className="mx-1 text-[14px] text-muted">~{dish.kcal} kcal indicative</span>
           {dish.tags.map((t) => (
             <Tag key={t} small>{t}</Tag>
@@ -486,13 +493,13 @@ function OrderScreen({ cart, setCart, order, setOrder, budget, clock, setScreen 
 
   return (
     <div className="px-5 pb-6 pt-2">
-      <h2 className="text-[24px] font-extrabold tracking-[-0.01em]">Il tuo ordine</h2>
+      <h2 className="text-[24px] font-bold">Il tuo ordine</h2>
       <p className="text-[14px] text-muted">Consegna unica in sede alle 20:30 · {company.deliveryPoint}</p>
       {cart.length === 0 ? (
         <div className="mt-6 rounded-3xl bg-paper p-6 text-center">
           <Icon name="bag" size={36} className="mx-auto text-muted" />
           <p className="mt-2 text-[16px] font-semibold">Non hai ancora scelto la cena</p>
-          <button onClick={() => setScreen('home')} className="mt-3 min-h-11 rounded-full bg-ink px-5 text-[15px] font-bold text-white">
+          <button onClick={() => setScreen('home')} className="mt-3 min-h-11 rounded-full bg-brand px-5 text-[15px] font-medium text-white">
             Chiedi al companion
           </button>
         </div>
@@ -507,7 +514,7 @@ function OrderScreen({ cart, setCart, order, setOrder, budget, clock, setScreen 
                   {it.mods.length > 0 && <div className="text-[13px] font-semibold text-leaf">{it.mods.join(', ')}</div>}
                 </div>
                 <div className="text-right">
-                  <div className="tnum whitespace-nowrap font-extrabold">{fmtEur(it.dish.price)}</div>
+                  <div className="tnum whitespace-nowrap font-bold">{fmtEur(it.dish.price)}</div>
                   <button onClick={() => setCart((c) => c.filter((_, j) => j !== i))} className="text-[13px] font-semibold text-muted underline">
                     Rimuovi
                   </button>
@@ -522,7 +529,7 @@ function OrderScreen({ cart, setCart, order, setOrder, budget, clock, setScreen 
               setOrder({ items: cart, total, placedAt: clock, code: 'FR-' + (4810 + cart.length) })
               setCart([])
             }}
-            className="mt-4 min-h-13 w-full rounded-full bg-brand py-3 text-[17px] font-extrabold text-white hover:bg-brand-dark disabled:bg-line disabled:text-muted"
+            className="mt-4 min-h-13 w-full rounded-full bg-brand py-3 text-[17px] font-bold text-white hover:bg-brand-dark disabled:bg-line disabled:text-muted"
           >
             {closed ? 'Ordini chiusi alle 18:30' : 'Ordina per le 20:30'}
           </button>
@@ -567,7 +574,7 @@ function Confirmation({ order, setOrder, clock, budget, setCart }) {
     <div className="px-5 pb-6 pt-2">
       <div className="rise rounded-3xl bg-leaf p-5 text-white">
         <Icon name="check" size={34} stroke={3} />
-        <div className="mt-1 text-[24px] font-extrabold leading-tight">{stage === 3 ? 'Buona cena, Giulia!' : 'Ordine confermato'}</div>
+        <div className="mt-1 text-[24px] font-bold leading-tight">{stage === 3 ? 'Buona cena, Giulia!' : 'Ordine confermato'}</div>
         <div className="text-[15px] opacity-90">
           Codice {order.code} · consegna alle 20:30 in reception
         </div>
@@ -635,7 +642,7 @@ function Diet({ consent, setConsent, analyticsConsent, setAnalyticsConsent, prof
         <span className="grid size-12 place-items-center rounded-2xl bg-brand-soft text-brand">
           <Icon name="lock" size={26} />
         </span>
-        <h2 className="mt-3 text-[24px] font-extrabold leading-tight tracking-[-0.01em]">I tuoi dati sulla salute restano tuoi</h2>
+        <h2 className="mt-3 text-[24px] font-bold leading-tight">I tuoi dati sulla salute restano tuoi</h2>
         <p className="mt-2 text-[15px] text-muted">
           Per consigliarti piatti sicuri My Diet usa allergie, intolleranze e dieta. Sono dati sanitari, una categoria particolare per l&rsquo;art. 9 del GDPR: li trattiamo solo con il tuo consenso esplicito.
         </p>
@@ -652,7 +659,7 @@ function Diet({ consent, setConsent, analyticsConsent, setAnalyticsConsent, prof
             </li>
           ))}
         </ul>
-        <label className="mt-5 flex gap-3 rounded-2xl border-2 border-ink p-3 text-[15px] font-semibold">
+        <label className="mt-5 flex gap-3 rounded-[20px] border-2 border-brand p-3 text-[15px] font-semibold">
           <input type="checkbox" className="mt-0.5 size-5 shrink-0 accent-[var(--color-brand)]" checked={agree} onChange={(e) => setAgree(e.target.checked)} />
           <span>Acconsento esplicitamente al trattamento dei miei dati relativi alla salute per ricevere consigli personalizzati (art. 9, par. 2, lett. a GDPR). Obbligatorio per My Diet.</span>
         </label>
@@ -667,7 +674,7 @@ function Diet({ consent, setConsent, analyticsConsent, setAnalyticsConsent, prof
             setAnalyticsConsent(agree2)
             setProfile(SAMPLE_PROFILE)
           }}
-          className="mt-4 min-h-12 w-full rounded-full bg-brand text-[16px] font-extrabold text-white hover:bg-brand-dark disabled:bg-line disabled:text-muted"
+          className="mt-4 min-h-12 w-full rounded-full bg-brand text-[16px] font-bold text-white hover:bg-brand-dark disabled:bg-line disabled:text-muted"
         >
           Acconsento e continua
         </button>
@@ -692,7 +699,7 @@ function Diet({ consent, setConsent, analyticsConsent, setAnalyticsConsent, prof
   return (
     <div className="px-5 pb-6 pt-2" id="diet-profile">
       <div className="flex items-center justify-between">
-        <h2 className="text-[24px] font-extrabold tracking-[-0.01em]">My Diet</h2>
+        <h2 className="text-[24px] font-bold">My Diet</h2>
         <span className="flex items-center gap-1 rounded-full bg-leaf-soft px-2.5 py-1 text-[12px] font-bold text-leaf">
           <Icon name="shield" size={14} /> Consenso attivo
         </span>
@@ -728,7 +735,7 @@ function Diet({ consent, setConsent, analyticsConsent, setAnalyticsConsent, prof
                 setSaved(false)
               }}
               aria-pressed={profile.diet === d.id}
-              className={`min-h-11 rounded-xl border text-[15px] font-bold ${profile.diet === d.id ? 'border-ink bg-ink text-white' : 'border-line'}`}
+              className={`min-h-11 rounded-xl border text-[15px] font-bold ${profile.diet === d.id ? 'border-brand bg-brand text-white' : 'border-line'}`}
             >
               {d.label}
             </button>
@@ -738,7 +745,7 @@ function Diet({ consent, setConsent, analyticsConsent, setAnalyticsConsent, prof
       <Section title="Ingredienti da evitare" hint="Il companion chiede la modifica al ristorante, se prevista; altrimenti esclude il piatto">
         <div className="flex flex-wrap gap-1.5">
           {profile.avoid.map((a) => (
-            <button key={a} onClick={() => toggle('avoid', a)} className="flex min-h-9 items-center gap-1 rounded-full bg-ink px-3 text-[14px] font-semibold text-white">
+            <button key={a} onClick={() => toggle('avoid', a)} className="flex min-h-9 items-center gap-1 rounded-full bg-brand px-3 text-[14px] font-semibold text-white">
               {a} <Icon name="x" size={14} />
             </button>
           ))}
@@ -750,8 +757,8 @@ function Diet({ consent, setConsent, analyticsConsent, setAnalyticsConsent, prof
             addAvoid()
           }}
         >
-          <input id="avoid-input" value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="es. cipolla, coriandolo" className="min-h-11 flex-1 rounded-xl border border-line px-3 text-[16px] outline-none focus:border-ink" />
-          <button className="min-h-11 rounded-xl bg-paper px-3 text-[15px] font-bold">Aggiungi</button>
+          <input id="avoid-input" value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="es. cipolla, coriandolo" className="min-h-11 flex-1 rounded-xl border border-line px-3 text-[16px] outline-none focus:border-brand" />
+          <button className="min-h-11 rounded-full bg-brand px-4 text-[15px] font-medium text-white">Aggiungi</button>
         </form>
       </Section>
       <Section title="Gusti">
@@ -768,7 +775,7 @@ function Diet({ consent, setConsent, analyticsConsent, setAnalyticsConsent, prof
           setSaved(true)
           setTimeout(() => setScreen('home'), 500)
         }}
-        className="mt-5 min-h-12 w-full rounded-full bg-brand text-[16px] font-extrabold text-white hover:bg-brand-dark"
+        className="mt-5 min-h-12 w-full rounded-full bg-brand text-[16px] font-bold text-white hover:bg-brand-dark"
       >
         {saved ? 'Salvato ✓' : 'Salva e chiedi al companion'}
       </button>
@@ -788,7 +795,7 @@ function Diet({ consent, setConsent, analyticsConsent, setAnalyticsConsent, prof
 function Section({ title, hint, children }) {
   return (
     <div className="mt-5">
-      <div className="text-[16px] font-extrabold">{title}</div>
+      <div className="text-[16px] font-bold">{title}</div>
       {hint && <div className="mb-2 text-[13px] text-muted">{hint}</div>}
       {!hint && <div className="mb-2" />}
       {children}
@@ -798,7 +805,7 @@ function Section({ title, hint, children }) {
 
 function Chip({ on, onClick, children }) {
   return (
-    <button onClick={onClick} aria-pressed={on} className={`min-h-10 rounded-full border px-3.5 text-[14px] font-semibold ${on ? 'border-ink bg-ink text-white' : 'border-line bg-white'}`}>
+    <button onClick={onClick} aria-pressed={on} className={`min-h-10 rounded-full border px-3.5 text-[14px] font-semibold ${on ? 'border-brand bg-brand text-white' : 'border-line bg-white'}`}>
       {children}
     </button>
   )

@@ -35,7 +35,14 @@
 
 ## Stile
 
-I colori del marchio Foodracers non erano verificabili da qui, perché il sito non era raggiungibile dall'ambiente di sviluppo. Ho usato un rosso-arancio caldo (`#E8452C`) come colore principale, con il verde per i tag dieta. Per cambiarli basta modificare le variabili in `src/index.css` (`--color-brand` e seguenti). Il marchio è solo testuale ("Foodracers for Business"), senza logo.
+La grafica riprende la famiglia visiva del sito e dell'app Foodracers, a partire dagli screenshot forniti:
+
+- **Font:** Rubik (Google Fonts), il più vicino al carattere tondo e geometrico del sito.
+- **Colori ricavati dalle immagini:** rosso `#EB4025` (principale), corallo `#EB6565`, senape `#E5B459`, azzurro `#54AFCE`, grigio chiaro `#F3F3F3` per i riquadri. Il verde resta solo per i tag dieta e gli stati "sicuro".
+- **Forme:** pulsanti e filtri a pillola, card molto arrotondate con ombra morbida, icone bianche su quadrati colorati, macchie organiche negli angoli e dietro lo smartphone. Le macchie sono disegnate da zero in SVG, non copiate.
+- **Marchio:** solo la scritta "Foodracers for Business", senza logo. La striscia "concept universitario" resta in cima a ogni pagina.
+
+Per cambiare i colori basta modificare le variabili in `src/index.css` (`--color-brand` e seguenti).
 
 ## Possibili sviluppi
 

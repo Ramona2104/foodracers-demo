@@ -1,22 +1,25 @@
-/* VOICE   prodotto vero, pronto per l'aula: chiaro, caldo, nessun fronzolo
-   IDEA    l'app di un servizio di delivery B2B: telefono del dipendente, gestionale del ristorante, cruscotto HR
-   PICTURE la cornice smartphone con il companion al centro; nelle viste desktop il numero chiave grande
-   COLOUR  bianco, inchiostro caldo quasi nero, rosso-arancio "racer" dominante, verde foglia per i tag dieta
-   TYPE    Plus Jakarta Sans per tutto, pesi contrastati, corpo grande per la proiezione
+/* VOICE   della stessa famiglia del sito Foodracers: allegro, pulito, molto bianco
+   IDEA    il sito consumer con le sue macchie organiche, declinato per l'ufficio
+   PICTURE il telefono appoggiato su una macchia azzurra con bordo corallo, come l'hamburger della home
+   COLOUR  bianco; rosso-arancio #EB4025 per azioni e parola chiave; corallo, senape e azzurro per le forme; grigio #F3F3F3
+   TYPE    Rubik (il font del sito): bold per i titoli, regular per il testo
    LAYOUT  barra in alto con le tre viste; dipendente = guida a sinistra + telefono; desktop = griglia di card */
 @import 'tailwindcss';
 
 @theme {
-  --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --color-brand: #e8452c;
-  --color-brand-dark: #c2321b;
-  --color-brand-soft: #fff1ec;
-  --color-ink: #1b1714;
-  --color-muted: #5f5750;
-  --color-line: #ebe5e0;
-  --color-paper: #faf8f6;
-  --color-leaf: #17804a;
-  --color-leaf-soft: #e6f4ec;
+  --font-sans: 'Rubik', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --color-brand: #eb4025;
+  --color-brand-dark: #c9311a;
+  --color-brand-soft: #fdebe7;
+  --color-coral: #eb6565;
+  --color-mustard: #e5b459;
+  --color-sky: #54afce;
+  --color-ink: #111111;
+  --color-muted: #5c5c5c;
+  --color-line: #ebebeb;
+  --color-paper: #f3f3f3;
+  --color-leaf: #1f8a4c;
+  --color-leaf-soft: #e5f4ea;
   --color-warn: #b45309;
   --color-warn-soft: #fff4e0;
   --color-danger: #b42318;
@@ -34,8 +37,9 @@ body,
 }
 body {
   margin: 0;
-  background: var(--color-paper);
+  background: #fff;
   color: var(--color-ink);
+  overflow-x: clip;
   font-family: var(--font-sans);
   font-size: 17px;
   line-height: 1.5;

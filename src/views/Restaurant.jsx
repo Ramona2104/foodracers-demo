@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Bar, Card, Icon, Label, Tag } from '../components/ui.jsx'
+import { Bar, Card, CornerBlob, Icon, IconBadge, Label, Tag } from '../components/ui.jsx'
 import {
   MONTH_LABEL, TONIGHT, WEEKDAYS, WEEKDAYS_SHORT, company, dishById, dishes, fmtEur, fmtEur0, fmtNum, fmtPct,
   nightsLabel, ordersData, restaurants, toMin,
@@ -51,18 +51,20 @@ export default function Restaurant({ clock, order }) {
   })()
 
   return (
-    <div className="mx-auto max-w-[1280px] px-4 py-6 sm:px-6">
+    <div className="relative">
+    <CornerBlob className="pointer-events-none absolute left-0 top-0 hidden w-[200px] 2xl:block" />
+    <div className="relative mx-auto max-w-[1280px] px-4 py-6 sm:px-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <Label>Area ristoratori · {r.area}, Milano</Label>
-          <h1 className="text-[40px] font-extrabold leading-[1.05] tracking-[-0.02em]">{r.name}</h1>
+          <h1 className="text-[clamp(34px,3.6vw,48px)] font-bold leading-[1.08]">{r.name}</h1>
           <p className="text-[18px] text-muted">
             Le tue sere fisse: <b className="text-ink">{nightsLabel(r.nights)}</b> · commissione Foodracers <b className="text-ink">{fmtPct(r.commission)}</b>
           </p>
         </div>
         <label className="flex items-center gap-2 text-[15px] font-semibold text-muted">
           Vedi come
-          <select id="restaurant-select" value={rid} onChange={(e) => setRid(e.target.value)} className="min-h-11 rounded-xl border border-line bg-white px-3 text-[16px] font-bold text-ink">
+          <select id="restaurant-select" value={rid} onChange={(e) => setRid(e.target.value)} className="min-h-11 rounded-full border border-line bg-white px-4 text-[16px] font-medium text-ink shadow-[0_4px_18px_rgba(0,0,0,0.05)]">
             {restaurants.map((x) => (
               <option key={x.id} value={x.id}>
                 {x.name}
@@ -80,17 +82,17 @@ export default function Restaurant({ clock, order }) {
                 <div>
                   <Label>Stasera, {TONIGHT.label}</Label>
                   <div className="flex items-baseline gap-3">
-                    <span className="tnum text-[76px] font-extrabold leading-none tracking-[-0.03em] text-brand">{tonight.total}</span>
+                    <span className="tnum text-[76px] font-bold leading-none text-brand">{tonight.total}</span>
                     <span className="text-[22px] font-bold">piatti prenotati</span>
                   </div>
                   {tonight.mine > 0 && <div className="mt-1 text-[15px] font-semibold text-leaf">+{tonight.mine} appena ordinato da Giulia (vista Dipendente)</div>}
                 </div>
                 <div className="grid gap-2 text-[16px]">
-                  <div className="flex items-center gap-2 rounded-2xl bg-paper px-4 py-2.5">
+                  <div className="flex items-center gap-2 rounded-full bg-paper px-4 py-2.5">
                     <Icon name="truck" className="text-brand" />
                     Ritiro del Racer <b className="tnum">{r.pickupTime}</b>
                   </div>
-                  <div className="flex items-center gap-2 rounded-2xl bg-paper px-4 py-2.5">
+                  <div className="flex items-center gap-2 rounded-full bg-paper px-4 py-2.5">
                     <Icon name="pin" className="text-brand" />
                     {company.name}, {company.site}
                   </div>
@@ -107,7 +109,7 @@ export default function Restaurant({ clock, order }) {
                     {tonight.rows.map(({ d, n }) => (
                       <div key={d.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1">
                         <span className="truncate text-[16px] font-semibold">{d.name}</span>
-                        <span className="tnum text-[18px] font-extrabold">{n}</span>
+                        <span className="tnum text-[18px] font-bold">{n}</span>
                         <div className="col-span-2">
                           <Bar value={n} max={maxRow} />
                         </div>
@@ -133,7 +135,7 @@ export default function Restaurant({ clock, order }) {
           ) : (
             <div className="py-6">
               <Label>Stasera, {TONIGHT.label}</Label>
-              <div className="mt-1 text-[30px] font-extrabold leading-tight">Stasera non sei di turno</div>
+              <div className="mt-1 text-[30px] font-bold leading-tight">Stasera non sei di turno</div>
               <p className="mt-2 text-[18px] text-muted">
                 Prossima sera: <b className="text-ink">{WEEKDAYS[nextNight.wd]} {nextNight.day} dicembre</b>. Gli ordini si aprono la mattina e chiudono alle 18:30.
               </p>
@@ -143,8 +145,8 @@ export default function Restaurant({ clock, order }) {
 
         <Card>
           <div className="flex items-center gap-2">
-            <Icon name="calendar" className="text-brand" />
-            <h2 className="text-[20px] font-extrabold">Calendario sere fisse</h2>
+            <IconBadge name="calendar" />
+            <h2 className="text-[20px] font-bold">Calendario sere fisse</h2>
           </div>
           <p className="text-[15px] text-muted">Rotazione concordata: sai in anticipo in quali sere cucinare per l&rsquo;ufficio.</p>
           <Calendar r={r} />
@@ -168,21 +170,22 @@ export default function Restaurant({ clock, order }) {
             ].map(([l, v, s], i) => (
               <div key={l}>
                 <div className="text-[14px] font-semibold text-muted">{l}</div>
-                <div className={`tnum text-[30px] font-extrabold leading-tight tracking-[-0.02em] ${i === 3 ? 'text-leaf' : ''}`}>{v}</div>
+                <div className={`tnum text-[30px] font-bold leading-tight ${i === 3 ? 'text-brand' : ''}`}>{v}</div>
                 <div className="text-[13px] text-muted">{s}</div>
               </div>
             ))}
           </div>
           <div className="mt-5 grid gap-2">
-            <CompareRow label={`Foodracers for Business (${fmtPct(r.commission)})`} value={month.net} max={month.gross} color="var(--color-leaf)" />
-            <CompareRow label={`Piattaforma con commissione del ${fmtPct(BIG_PLATFORM)}`} value={month.gross * (1 - BIG_PLATFORM)} max={month.gross} color="#a8a29e" />
+            <CompareRow label={`Foodracers for Business (${fmtPct(r.commission)})`} value={month.net} max={month.gross} color="var(--color-brand)" />
+            <CompareRow label={`Piattaforma con commissione del ${fmtPct(BIG_PLATFORM)}`} value={month.gross * (1 - BIG_PLATFORM)} max={month.gross} color="#c4c4c4" />
           </div>
-          <div className="mt-4 rounded-2xl bg-leaf-soft px-4 py-3 text-[17px] font-semibold text-leaf">
+          <div className="mt-4 rounded-[20px] bg-brand-soft px-4 py-3 text-[17px] font-medium text-brand-dark">
             Con una commissione del 33% avresti incassato <b className="tnum">{fmtEur(month.lost)}</b> in meno.
           </div>
         </Card>
         <Insights r={r} />
       </div>
+    </div>
     </div>
   )
 }
@@ -191,7 +194,7 @@ function CompareRow({ label, value, max, color }) {
   return (
     <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1">
       <span className="text-[15px] font-semibold">{label}</span>
-      <span className="tnum text-[16px] font-extrabold">{fmtEur0(value)}</span>
+      <span className="tnum text-[16px] font-bold">{fmtEur0(value)}</span>
       <div className="col-span-2">
         <Bar value={value} max={max} color={color} height={14} />
       </div>
@@ -219,7 +222,7 @@ function Calendar({ r }) {
             return (
               <div
                 key={day}
-                className={`flex aspect-square flex-col items-center justify-center rounded-xl text-[18px] font-extrabold ${mine ? 'bg-brand text-white' : weekend ? 'text-line' : 'bg-paper text-muted'} ${today ? 'ring-[3px] ring-ink ring-offset-2' : ''}`}
+                className={`flex aspect-square flex-col items-center justify-center rounded-xl text-[18px] font-bold ${mine ? 'bg-brand text-white' : weekend ? 'text-line' : 'bg-paper text-muted'} ${today ? 'ring-[3px] ring-ink ring-offset-2' : ''}`}
                 title={mine ? 'Tua sera fissa' : weekend ? 'Servizio non attivo' : `${others} altri ristoranti di turno`}
               >
                 <span className="tnum">{day}</span>
@@ -252,8 +255,8 @@ function Insights({ r }) {
   return (
     <Card>
       <div className="flex items-center gap-2">
-        <Icon name="spark" className="text-brand" />
-        <h2 className="text-[20px] font-extrabold">Cosa chiedono i dipendenti</h2>
+        <IconBadge name="spark" tone="sky" />
+        <h2 className="text-[20px] font-bold">Cosa chiedono i dipendenti</h2>
       </div>
       <p className="text-[15px] text-muted">Richieste al companion, in forma anonima e aggregata, nelle tue sere.</p>
       <div className="mt-3 rounded-2xl bg-brand-soft px-4 py-3 text-[18px] font-bold leading-snug text-brand-dark">
@@ -264,7 +267,7 @@ function Insights({ r }) {
         {tags.map((t) => (
           <div key={t} className="grid grid-cols-[8.5em_minmax(0,1fr)_3em] items-center gap-3">
             <Tag>{t}</Tag>
-            <Bar value={stats[t]} max={0.5} color={t === 'senza glutine' ? 'var(--color-brand)' : '#d6cfc8'} height={12} />
+            <Bar value={stats[t]} max={0.5} color={t === 'senza glutine' ? 'var(--color-brand)' : '#e2e2e2'} height={12} />
             <span className="tnum text-right text-[15px] font-bold">{fmtPct(stats[t])}</span>
           </div>
         ))}

@@ -26,7 +26,7 @@ const PATHS = {
   lock: 'M6 11h12v10H6z M8.5 11V8a3.5 3.5 0 0 1 7 0v3',
 }
 
-export function Icon({ name, size = 20, className = '', stroke = 2 }) {
+export function Icon({ name, size = 20, className = '', stroke = 1.8 }) {
   return (
     <svg
       width={size}
@@ -47,7 +47,7 @@ export function Icon({ name, size = 20, className = '', stroke = 2 }) {
 
 export function Card({ className = '', children, ...rest }) {
   return (
-    <section className={`rounded-3xl border border-line bg-white p-6 ${className}`} {...rest}>
+    <section className={`rounded-[28px] border border-line bg-white p-6 shadow-[0_8px_30px_rgba(0,0,0,0.06)] ${className}`} {...rest}>
       {children}
     </section>
   )
@@ -56,17 +56,17 @@ export function Card({ className = '', children, ...rest }) {
 const TAG_STYLE = {
   vegano: 'bg-leaf-soft text-leaf',
   vegetariano: 'bg-leaf-soft text-leaf',
-  'senza glutine': 'bg-[#eef2ff] text-[#3730a3]',
-  'senza lattosio': 'bg-[#e8f4fb] text-[#075985]',
-  leggero: 'bg-[#fef6dc] text-[#8a5a00]',
+  'senza glutine': 'bg-[#fbf0d9] text-[#8a5a00]',
+  'senza lattosio': 'bg-[#e3f2f8] text-[#1c6f8f]',
+  leggero: 'bg-[#e4f5f1] text-[#16806b]',
   proteico: 'bg-brand-soft text-brand-dark',
-  bilanciato: 'bg-[#f3eefe] text-[#6b3fa0]',
+  bilanciato: 'bg-[#fdeaea] text-[#b33b3b]',
 }
 
 export function Tag({ children, small = false }) {
   return (
     <span
-      className={`inline-flex items-center whitespace-nowrap rounded-full font-semibold ${small ? 'px-2 py-0.5 text-[12px]' : 'px-2.5 py-0.5 text-[13px]'} ${TAG_STYLE[children] || 'bg-paper text-muted'}`}
+      className={`inline-flex items-center whitespace-nowrap rounded-full font-medium ${small ? 'px-2 py-0.5 text-[12px]' : 'px-2.5 py-0.5 text-[13px]'} ${TAG_STYLE[children] || 'bg-paper text-muted'}`}
     >
       {children}
     </span>
@@ -84,4 +84,33 @@ export function Bar({ value, max, color = 'var(--color-brand)', height = 10 }) {
 
 export function Label({ children, className = '' }) {
   return <div className={`text-[14px] font-semibold text-muted ${className}`}>{children}</div>
+}
+
+// Forme organiche del sito Foodracers (disegnate da zero, non sono il logo)
+export function CornerBlob({ className = '' }) {
+  return (
+    <svg viewBox="0 0 500 450" className={className} aria-hidden="true">
+      <path d="M0 0H490C445 120 345 165 230 185C125 205 72 270 44 370C33 410 17 435 0 450Z" fill="var(--color-mustard)" />
+      <path d="M0 0H462C418 104 318 144 212 162C108 180 52 248 24 342C15 376 8 404 0 420Z" fill="var(--color-coral)" />
+    </svg>
+  )
+}
+
+export function RoundBlob({ className = '' }) {
+  const d = 'M310 20C450 10 580 110 590 260C600 410 500 560 330 580C170 600 40 500 20 350C0 200 160 30 310 20Z'
+  return (
+    <svg viewBox="-40 -40 680 680" className={className} aria-hidden="true">
+      <path d={d} fill="var(--color-coral)" transform="translate(-26 -22) rotate(-8 300 300)" />
+      <path d={d} fill="var(--color-sky)" />
+    </svg>
+  )
+}
+
+export function IconBadge({ name, tone = 'brand' }) {
+  const bg = { brand: 'bg-brand', sky: 'bg-sky', mustard: 'bg-mustard', leaf: 'bg-leaf' }[tone]
+  return (
+    <span className={`grid size-10 shrink-0 place-items-center rounded-2xl text-white ${bg}`}>
+      <Icon name={name} size={21} />
+    </span>
+  )
 }

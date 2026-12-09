@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Bar, Card, Icon, Label } from '../components/ui.jsx'
+import { Bar, Card, CornerBlob, Icon, IconBadge, Label } from '../components/ui.jsx'
 import {
   MONTH_LABEL, WEEKDAYS, WEEKDAYS_SHORT, company, dishById, fmtEur, fmtEur0, fmtNum, fmtPct, ordersData, restaurantById,
   restaurants, weekdayOf,
@@ -41,12 +41,14 @@ export default function Company({ budget, setBudget }) {
   const maxWd = peak.avg
 
   return (
-    <div className="mx-auto max-w-[1280px] px-4 py-6 sm:px-6">
+    <div className="relative">
+    <CornerBlob className="pointer-events-none absolute left-0 top-0 hidden w-[200px] 2xl:block" />
+    <div className="relative mx-auto max-w-[1280px] px-4 py-6 sm:px-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <Label>Cruscotto HR · {MONTH_LABEL}</Label>
-          <h1 className="text-[40px] font-extrabold leading-[1.05] tracking-[-0.02em]">
-            {company.name} – {company.site}
+          <h1 className="text-[clamp(34px,3.6vw,48px)] font-bold leading-[1.08]">
+            {company.name} – <span className="text-brand">{company.site}</span>
           </h1>
           <p className="text-[18px] text-muted">
             {company.employeesEnrolled} dipendenti nel programma cene · {company.address}
@@ -67,15 +69,15 @@ export default function Company({ budget, setBudget }) {
 
       <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
         <Card>
-          <h2 className="text-[22px] font-extrabold leading-tight">
+          <h2 className="text-[22px] font-bold leading-tight">
             Il {WEEKDAYS[peak.wd]} è la sera più lunga: {Math.round(peak.avg)} cene in media
           </h2>
           <p className="text-[15px] text-muted">Cene medie per sera della settimana, {MONTH_LABEL}</p>
           <div className="mt-5 grid h-[260px] grid-cols-5 items-end gap-4 border-b-2 border-ink pb-0">
             {s.byWd.map((x) => (
               <div key={x.wd} className="flex h-full flex-col items-center justify-end gap-1.5">
-                <span className="tnum text-[20px] font-extrabold">{Math.round(x.avg)}</span>
-                <div className="w-full rounded-t-xl" style={{ height: `${(x.avg / maxWd) * 82}%`, background: x.wd === peak.wd ? 'var(--color-brand)' : '#d6cfc8' }} />
+                <span className="tnum text-[20px] font-bold">{Math.round(x.avg)}</span>
+                <div className="w-full rounded-t-xl" style={{ height: `${(x.avg / maxWd) * 82}%`, background: x.wd === peak.wd ? 'var(--color-brand)' : '#e2e2e2' }} />
               </div>
             ))}
           </div>
@@ -91,8 +93,8 @@ export default function Company({ budget, setBudget }) {
 
         <Card>
           <div className="flex items-center gap-2">
-            <Icon name="heart" className="text-leaf" />
-            <h2 className="text-[20px] font-extrabold">Indicatore benessere</h2>
+            <IconBadge name="heart" tone="sky" />
+            <h2 className="text-[20px] font-bold">Indicatore benessere</h2>
           </div>
           <div className="mt-3 flex items-center gap-5">
             <Ring value={s.wellness} />
@@ -120,7 +122,7 @@ export default function Company({ budget, setBudget }) {
 
       <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
         <Card>
-          <h2 className="text-[20px] font-extrabold">Regole del programma</h2>
+          <h2 className="text-[20px] font-bold">Regole del programma</h2>
           <div className="mt-3 grid gap-3 text-[16px]">
             <RuleRow label="Budget per cena">
               <div className="flex items-center gap-2">
@@ -139,7 +141,7 @@ export default function Company({ budget, setBudget }) {
             <RuleRow label="Giorni attivi">
               <div className="flex gap-1">
                 {[1, 2, 3, 4, 5, 6, 0].map((wd) => (
-                  <span key={wd} className={`grid h-9 w-10 place-items-center rounded-lg text-[13px] font-bold ${rules.activeDays.includes(wd) ? 'bg-ink text-white' : 'bg-paper text-muted'}`} title={WEEKDAYS[wd]}>
+                  <span key={wd} className={`grid h-9 w-10 place-items-center rounded-full text-[13px] font-medium ${rules.activeDays.includes(wd) ? 'bg-brand text-white' : 'bg-paper text-muted'}`} title={WEEKDAYS[wd]}>
                     {WEEKDAYS_SHORT[wd]}
                   </span>
                 ))}
@@ -160,15 +162,15 @@ export default function Company({ budget, setBudget }) {
         <Card id="invoice">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2">
-              <Icon name="receipt" className="text-brand" />
-              <h2 className="text-[20px] font-extrabold">Fattura unica di {MONTH_LABEL}</h2>
+              <IconBadge name="receipt" />
+              <h2 className="text-[20px] font-bold">Fattura unica di {MONTH_LABEL}</h2>
             </div>
             <button
               onClick={() => {
                 setToast(true)
                 setTimeout(() => setToast(false), 2600)
               }}
-              className="flex min-h-11 items-center gap-2 rounded-xl bg-ink px-4 text-[15px] font-bold text-white"
+              className="flex min-h-11 items-center gap-2 rounded-full bg-brand px-5 text-[15px] font-medium text-white hover:bg-brand-dark"
             >
               <Icon name="download" size={18} /> Scarica PDF
             </button>
@@ -213,9 +215,9 @@ export default function Company({ budget, setBudget }) {
                 </tbody>
                 <tfoot>
                   <tr>
-                    <td className="pt-3 text-[17px] font-extrabold">Totale da pagare</td>
+                    <td className="pt-3 text-[17px] font-bold">Totale da pagare</td>
                     <td />
-                    <td className="tnum pt-3 text-right text-[22px] font-extrabold">{fmtEur(invoiceTotal)}</td>
+                    <td className="tnum pt-3 text-right text-[22px] font-bold">{fmtEur(invoiceTotal)}</td>
                   </tr>
                 </tfoot>
               </table>
@@ -227,6 +229,7 @@ export default function Company({ budget, setBudget }) {
         </Card>
       </div>
     </div>
+    </div>
   )
 }
 
@@ -234,7 +237,7 @@ function Kpi({ label, value, sub, children }) {
   return (
     <Card className="p-5">
       <div className="text-[15px] font-semibold text-muted">{label}</div>
-      <div className="tnum text-[clamp(28px,3vw,40px)] font-extrabold leading-tight tracking-[-0.02em]">{value}</div>
+      <div className="tnum text-[clamp(28px,3vw,40px)] font-bold leading-tight">{value}</div>
       <div className="text-[14px] text-muted">{sub}</div>
       {children}
     </Card>
@@ -255,8 +258,8 @@ function Ring({ value }) {
   const c = 2 * Math.PI * r
   return (
     <svg width="120" height="120" viewBox="0 0 120 120" className="shrink-0" aria-label={`${Math.round(value * 100)}%`}>
-      <circle cx="60" cy="60" r={r} fill="none" stroke="var(--color-leaf-soft)" strokeWidth="14" />
-      <circle cx="60" cy="60" r={r} fill="none" stroke="var(--color-leaf)" strokeWidth="14" strokeLinecap="round" strokeDasharray={`${c * value} ${c}`} transform="rotate(-90 60 60)" />
+      <circle cx="60" cy="60" r={r} fill="none" stroke="#e3f2f8" strokeWidth="14" />
+      <circle cx="60" cy="60" r={r} fill="none" stroke="var(--color-sky)" strokeWidth="14" strokeLinecap="round" strokeDasharray={`${c * value} ${c}`} transform="rotate(-90 60 60)" />
       <text x="60" y="67" textAnchor="middle" fontSize="24" fontWeight="800" fill="var(--color-ink)">
         {Math.round(value * 100)}%
       </text>

@@ -70,19 +70,19 @@ export default function App() {
       <div className="bg-ink px-4 py-1 text-center text-[13px] font-semibold text-white">
         Concept per un progetto universitario (IULM) · non è un servizio ufficiale né affiliato a Foodracers · dati inventati
       </div>
-      <header className="sticky top-0 z-30 border-b border-line bg-white/95 backdrop-blur">
-        <div className="mx-auto flex max-w-[1480px] flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3 sm:px-6">
-          <div className="flex items-baseline gap-1.5 text-[22px] font-extrabold tracking-[-0.02em]">
+      <header className="sticky top-0 z-30 bg-white/95 shadow-[0_2px_16px_rgba(0,0,0,0.05)] backdrop-blur">
+        <div className="mx-auto flex max-w-[1480px] flex-wrap items-center gap-x-5 gap-y-2 px-4 py-3 sm:px-6">
+          <div className="flex items-baseline gap-1.5 text-[24px] font-bold">
             <span className="text-brand">Foodracers</span>
-            <span className="font-semibold text-ink">for Business</span>
+            <span className="font-medium text-ink">for Business</span>
           </div>
-          <nav className="flex gap-1 rounded-2xl bg-paper p-1" aria-label="Viste della demo">
+          <nav className="flex gap-1" aria-label="Viste della demo">
             {VIEWS.map((v) => (
               <button
                 key={v.id}
                 onClick={() => go(v.id)}
                 aria-current={view === v.id ? 'page' : undefined}
-                className={`flex min-h-11 items-center gap-2 rounded-xl px-4 text-[16px] font-bold transition ${view === v.id ? 'bg-ink text-white' : 'text-muted hover:text-ink'}`}
+                className={`flex min-h-11 items-center gap-2 rounded-full px-3.5 text-[15px] font-semibold uppercase transition ${view === v.id ? 'bg-brand text-white' : 'text-ink hover:text-brand'}`}
               >
                 <Icon name={v.icon} size={18} />
                 {v.label}
@@ -90,17 +90,17 @@ export default function App() {
             ))}
           </nav>
           <div className="ml-auto flex flex-wrap items-center gap-2">
-            <div className="flex items-center gap-2 rounded-2xl border border-line px-3 py-1.5" title="Orologio simulato della demo">
+            <div className="flex items-center gap-2 rounded-full border border-line py-1 pl-4 pr-1" title="Orologio simulato della demo">
               <Icon name="clock" size={18} className="text-brand" />
-              <span className="text-[14px] text-muted">Ora demo</span>
-              <span className="tnum text-[18px] font-extrabold">{fmtTime(clock)}</span>
+              <span className="hidden text-[14px] text-muted 2xl:inline">Ora demo</span>
+              <span className="tnum text-[18px] font-bold">{fmtTime(clock)}</span>
               <div className="ml-1 flex gap-1">
                 {PRESETS.map((p) => (
                   <button
                     key={p.t}
                     onClick={() => setClock(toMin(p.t))}
                     title={p.hint}
-                    className={`tnum min-h-9 rounded-lg px-2 text-[13px] font-bold ${clock === toMin(p.t) ? 'bg-brand text-white' : 'bg-paper text-muted hover:text-ink'}`}
+                    className={`tnum min-h-9 rounded-full px-2.5 text-[13px] font-semibold ${clock === toMin(p.t) ? 'bg-brand text-white' : 'bg-paper text-ink hover:text-brand'}`}
                   >
                     {p.label}
                   </button>
@@ -108,13 +108,13 @@ export default function App() {
               </div>
             </div>
             <span
-              className={`hidden rounded-full px-3 py-1 text-[13px] font-bold lg:inline ${llm ? 'bg-leaf-soft text-leaf' : 'bg-paper text-muted'}`}
+              className={`hidden rounded-full px-3 py-1 text-[13px] font-medium 2xl:inline ${llm ? 'bg-leaf-soft text-leaf' : 'bg-paper text-muted'}`}
               title={llm ? 'Testi del companion scritti da un modello linguistico' : 'Risposte del companion generate in locale, senza rete'}
             >
               IA: {llm ? 'modello linguistico' : 'simulata'}
             </span>
-            <button onClick={reset} className="flex min-h-10 items-center gap-1.5 rounded-xl px-3 text-[14px] font-semibold text-muted hover:bg-paper hover:text-ink">
-              <Icon name="reset" size={16} /> Ripristina
+            <button onClick={reset} aria-label="Ripristina la demo" title="Ripristina la demo" className="flex min-h-10 items-center gap-1.5 rounded-full px-3 text-[14px] font-semibold uppercase text-ink hover:text-brand">
+              <Icon name="reset" size={18} /> <span className="hidden 2xl:inline">Ripristina</span>
             </button>
           </div>
         </div>
