@@ -91,7 +91,7 @@ export async function drawSocialCard({ items, uniName }) {
 
   ctx.fillStyle = 'rgba(255,255,255,0.85)'
   ctx.font = '400 36px "Open Sans", sans-serif'
-  ctx.fillText(`${CONFIG.match.short} · La polio è al 99,9%`, 90, 1646)
+  ctx.fillText(`${CONFIG.match.short} · ${CONFIG.campaign.badge}`, 90, 1646)
 
   ctx.fillStyle = GOLD
   ctx.font = '800 64px "Open Sans", sans-serif'

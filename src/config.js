@@ -7,18 +7,25 @@
  * supabase/schema.sql (in modalità LIVE la classifica usa i valori del database).
  */
 
+import { POLIO, POLIO_SOURCES } from './data/polio'
+
+const fmt = (n) => new Intl.NumberFormat('it-IT').format(n)
+const pct = (n) => `${String(n).replace('.', ',')}%`
+const capMln = POLIO.gatesMatch.capUsdPerYear / 1_000_000
+const MATCH_RULE = `Per ogni euro donato al Rotary, la Gates Foundation ne aggiunge ${POLIO.gatesMatch.ratio}, fino a ${capMln} mln $ l'anno.`
+
 // Obiettivo: 1 € a studente, che con il raddoppio della Gates Foundation vale 3 €.
 const GOAL_PER_STUDENT_EUR = 3
 
 const universities = [
   // slug = valore del parametro ?ateneo= nel QR di ogni ateneo
-  { slug: 'iulm', name: 'IULM', fullName: 'Università IULM', students: 6000, seedDonatedEur: 2473, logo: '/logos/logo-iulm-oro.png' },
-  { slug: 'bocconi', name: 'Bocconi', fullName: 'Università Bocconi', students: 15000, seedDonatedEur: 6182, logo: '/logos/logo-bocconi-bianco.png' },
-  { slug: 'cattolica', name: 'Cattolica', fullName: 'Università Cattolica del Sacro Cuore', students: 30000, seedDonatedEur: 9450, logo: '/logos/logo-cattolica-bianco.png' },
-  { slug: 'polimi', name: 'Politecnico', fullName: 'Politecnico di Milano', students: 47000, seedDonatedEur: 15886, logo: '/logos/logo-polimi-bianco.png' },
-  { slug: 'statale', name: 'Statale', fullName: 'Università degli Studi di Milano', students: 60000, seedDonatedEur: 16740, logo: null },
-  { slug: 'bicocca', name: 'Bicocca', fullName: 'Università di Milano-Bicocca', students: 37000, seedDonatedEur: 10878, logo: null },
-  { slug: 'sanraffaele', name: 'San Raffaele', fullName: 'Università Vita-Salute San Raffaele', students: 3000, seedDonatedEur: 1056, logo: null },
+  { slug: 'iulm', name: 'IULM', fullName: 'Università IULM', students: 6000, seedDonatedEur: 2473, seedSupporters: 214, logo: '/logos/logo-iulm-oro.png' },
+  { slug: 'bocconi', name: 'Bocconi', fullName: 'Università Bocconi', students: 15000, seedDonatedEur: 6182, seedSupporters: 388, logo: '/logos/logo-bocconi-bianco.png' },
+  { slug: 'cattolica', name: 'Cattolica', fullName: 'Università Cattolica del Sacro Cuore', students: 30000, seedDonatedEur: 9450, seedSupporters: 301, logo: '/logos/logo-cattolica-bianco.png' },
+  { slug: 'polimi', name: 'Politecnico', fullName: 'Politecnico di Milano', students: 47000, seedDonatedEur: 15886, seedSupporters: 452, logo: '/logos/logo-polimi-bianco.png' },
+  { slug: 'statale', name: 'Statale', fullName: 'Università degli Studi di Milano', students: 60000, seedDonatedEur: 16740, seedSupporters: 517, logo: null },
+  { slug: 'bicocca', name: 'Bicocca', fullName: 'Università di Milano-Bicocca', students: 37000, seedDonatedEur: 10878, seedSupporters: 296, logo: null },
+  { slug: 'sanraffaele', name: 'San Raffaele', fullName: 'Università Vita-Salute San Raffaele', students: 3000, seedDonatedEur: 1056, seedSupporters: 97, logo: null },
 ].map((u) => ({ ...u, goalEur: u.students * GOAL_PER_STUDENT_EUR }))
 
 export const CONFIG = {
@@ -28,16 +35,32 @@ export const CONFIG = {
     hashtag: '#UnaVinta',
     claim: 'Questa la chiudiamo noi.',
     subtitle: 'Non tutte le battaglie sono infinite. Questa possiamo vincerla adesso.',
-    badge: '−99,9% casi di polio dal 1985',
+    badge: `−${pct(POLIO.reductionPct)} casi di polio dal ${POLIO.baselineYear}`,
     logoPlaceholder: 'Logo Rotary Distretto 2041 + End Polio Now',
+    // Loghi ufficiali (forniti dal team): se i file non ci sono, resta il segnaposto qui sopra
+    officialLogos: [
+      { src: '/logos/rotary-distretto-2041.png', alt: 'Rotary Distretto 2041' },
+      { src: '/logos/end-polio-now.png', alt: 'End Polio Now' },
+    ],
   },
 
   // Moltiplicatore Gates Foundation: 1 € donato + 2 € aggiunti = 3 €
   match: {
-    multiplier: 3,
-    short: '1 € ne vale 3',
-    note: 'Per ogni euro donato, la Gates Foundation ne aggiunge 2 (fino a 50 mln $ l\'anno).',
+    multiplier: POLIO.gatesMatch.multiplier,
+    short: `1 € ne vale ${POLIO.gatesMatch.multiplier}`,
+    note: MATCH_RULE,
   },
+
+  // Pagina donazioni ufficiale Rotary (variabile d'ambiente NEXT_PUBLIC_DONATION_URL).
+  // Senza variabile si apre una pagina segnaposto del prototipo.
+  donationUrl: import.meta.env.NEXT_PUBLIC_DONATION_URL || '/donazione-simulata.html',
+  privacyUrl: '/privacy.html',
+
+  // Cosa conta il derby: 'stima' = intenti di donazione (prototipo), 'confermate' = solo donazioni confermate dal Distretto
+  derbySource: 'stima',
+
+  // Ancore per gli annunci (non cambiarle senza aggiornare le campagne)
+  anchors: { polio: 'polio', dona: 'dona', lab: 'lab', derby: 'classifica' },
 
   // Costo indicativo di una dose di vaccino, usato per «dosi finanziate» (illustrativo: da verificare con il Distretto)
   doseCostEur: 0.6,
@@ -57,30 +80,66 @@ export const CONFIG = {
     cityPctLabel: "dell'obiettivo cittadino",
     leaderLabel: 'In testa',
     yourUniLabel: 'Il tuo ateneo',
-    cta: 'Spunta la tua parte per il tuo ateneo',
-    note: '% dell\'obiettivo di ogni ateneo, proporzionale al numero di studenti. Per ogni euro donato, la Gates Foundation ne aggiunge 2 (fino a 50 mln $ l\'anno).',
-    feedTitle: 'Ultime donazioni',
+    cta: 'Gioca per il tuo ateneo',
+    note: `% dell'obiettivo di ogni ateneo, proporzionale al numero di studenti. ${MATCH_RULE}`,
+    estimateNote: 'Stima: euro calcolati dagli intenti di donazione raccolti sulla pagina, in attesa della conferma del Distretto.',
+    estimateTag: 'stima',
+    supportersLabel: (n) => `${n} tifosi`,
+    feedSupporter: 'nuovo tifoso',
+    toastSupporter: (uni) => `Nuovo tifoso per ${uni}`,
+    stripLeader: (uni, p) => `In testa: ${uni} ${p}`,
+    stripCta: 'Guarda la sfida',
+    feedTitle: 'In diretta dal derby',
     feedEmpty: 'In attesa della prossima donazione…',
     liveLabel: 'LIVE',
     demoLabel: 'Demo',
     connectingLabel: 'Connessione…',
-    afterDonation: (amount, uni) => `Fatto! +${amount} per ${uni}. Guarda la tua barra salire.`,
-    afterDonationCta: 'Crea la tua card',
+    afterDonation: (amount, uni) => `La tua parte è in campo: +${amount} per ${uni}. Guarda la barra salire.`,
+    afterDonationCta: 'Vai alla tua card',
   },
 
-  whyNow: {
-    eyebrow: 'Perché ora',
-    title: 'L\'ultimo tratto tocca a noi.',
-    stats: [
-      { icon: 'calendar', value: '350.000', label: 'casi di polio nel mondo nel 1985' },
-      { icon: 'trend', value: '−99,9%', label: 'casi di polio oggi' },
-      { icon: 'pin', value: '2', label: 'Paesi in cui resiste ancora: Pakistan e Afghanistan' },
+  polio: {
+    eyebrow: 'A che punto siamo',
+    title: 'Sai a che punto è la polio?',
+    what: `La poliomielite è un virus che colpisce soprattutto i bambini sotto i ${POLIO.mostAffectedUnderAge} anni e può causare paralisi permanente. Non esiste una cura, ma esiste un vaccino.`,
+    timeline: [
+      {
+        year: String(POLIO.polioPlusYear),
+        title: 'Il Rotary lancia PolioPlus',
+        body: 'Il primo impegno per vaccinare contro la polio tutti i bambini del mondo.',
+      },
+      {
+        year: String(POLIO.gpeiYear),
+        title: 'Nasce la Global Polio Eradication Initiative',
+        body: `${POLIO.gpeiPartners.join(', ')}; poi ${POLIO.gpeiLaterPartners.join(' e ')}. Allora si stimavano circa ${fmt(POLIO.baselineCases)} casi l'anno in oltre ${POLIO.baselineCountries} Paesi.`,
+      },
+      {
+        year: 'Oggi',
+        title: `−${pct(POLIO.reductionPct)} dei casi`,
+        body: `Restano ${POLIO.endemicCountries.length} Paesi endemici, ${POLIO.endemicCountries.join(' e ')}. Nel ${POLIO.recentCases.year}: ${POLIO.recentCases.count} casi di polio selvaggia in tutto il mondo.`,
+      },
+      {
+        year: 'Domani',
+        title: 'La seconda della storia',
+        body: `Sarebbe solo la seconda malattia umana eradicata nella storia, dopo il ${POLIO.eradicatedHumanDiseases[0]}.`,
+      },
     ],
-    body: [
-      'Dal 1985 i casi di polio sono scesi del 99,9%. È la prova che il mondo si può cambiare davvero, una partita alla volta.',
-      'Se chiudiamo l\'ultimo 0,1%, la polio sarà la seconda malattia umana mai eradicata, dopo il vaiolo. Manca poco, e il poco che manca è il tratto più importante.',
+    hardTitle: 'Perché l\'ultimo tratto è il più difficile',
+    hard: [
+      { icon: 'mountain', title: 'Zone difficili da raggiungere', body: 'Il virus resiste dove arrivare è più complicato: aree remote, di confine o instabili.' },
+      { icon: 'child', title: 'Ogni bambino va vaccinato', body: 'Non basta la maggior parte: va raggiunto anche l\'ultimo bambino, ogni volta.' },
+      { icon: 'radar', title: 'La sorveglianza non si ferma', body: 'Bisogna continuare a cercare il virus finché non sparisce del tutto.' },
     ],
-    imageAlt: 'Un post-it giallo su una colonna dell\'università: 1985 350.000 casi, oggi −99,9%, l\'ultimo tratto ancora da spuntare',
+    whyUsLabel: 'Perché ci riguarda',
+    whyUs: 'Finché il virus circola da qualche parte, può tornare ovunque.',
+    donationTitle: 'Cosa fa la tua donazione',
+    donationRule: MATCH_RULE,
+    matchVisual: { you: 'tu', gates: 'Gates Foundation', total: 'per la polio' },
+    cta: 'Chiudiamo la partita',
+    ctaSecondary: 'Guarda la sfida tra atenei',
+    sourcesLabel: 'Fonti',
+    sources: POLIO_SOURCES,
+    verified: `Dati verificati a dicembre 2026. Casi ${POLIO.currentYearCases.year} al ${POLIO.currentYearCases.asOf.split('-').reverse().join('/')}: ${POLIO.currentYearCases.count} (dato provvisorio OMS).`,
   },
 
   agent: {
@@ -159,60 +218,101 @@ export const CONFIG = {
   donate: {
     eyebrow: 'Dona',
     title: 'Spunta la tua parte',
-    prototypeBanner: 'Prototipo: nessun pagamento reale. I pagamenti sono simulati, la classifica è vera.',
-    uniLabel: 'Per quale ateneo giochi?',
+    intro: 'La donazione avviene sulla pagina ufficiale del Rotary. Qui scegli per chi giochi: al resto pensiamo noi.',
+    prototypeBanner: 'Prototipo: la pagina donazioni ufficiale è un segnaposto e nessun pagamento è reale.',
+    step1: 'Per chi giochi?',
+    step2: 'Quanto vuoi donare?',
+    step3: 'Vuoi sapere come finisce?',
+    step3Optional: 'facoltativo',
+    amounts: [5, 10, 20],
+    defaultAmount: 10,
+    otherLabel: 'Altro',
+    otherInputLabel: 'Importo in euro',
+    minAmount: 1,
+    maxAmount: 1000,
+    matchLine: `1 € ne vale 3: la Gates Foundation raddoppia ogni euro (2 per 1, fino a ${capMln} mln $ l'anno)`,
+    emailLabel: 'Email',
+    emailPlaceholder: 'nome@esempio.it',
+    optinLabel: 'Tienimi aggiornato su come finisce la partita e sulle serate Una Vinta Lab',
+    emailHint: 'Senza questa spunta l\'email non viene salvata.',
+    privacyLink: 'Informativa privacy',
+    submit: 'Dona e chiudiamo la partita',
+    submitHintNoUni: 'Scegli prima il tuo ateneo.',
+    saving: 'Un attimo…',
+    newTabNote: 'Si apre la pagina donazioni ufficiale del Rotary in una nuova scheda.',
+    errorEmail: 'Controlla l\'email.',
+    errorOptinNoEmail: 'Scrivi l\'email per ricevere gli aggiornamenti, oppure togli la spunta.',
+    errorAmount: (min, max) => `Scegli un importo tra ${min} e ${max} €.`,
+    rateLimited: (s) => `Hai appena giocato: riprova tra ${s} secondi.`,
+    errorSave: 'Non siamo riusciti a registrare la tua scelta. Riprova tra qualche secondo.',
+    // «Non ora? Gioca lo stesso»
+    notNow: 'Non ora? Gioca lo stesso',
+    supporterTitle: 'Entra come tifoso',
+    supporterBody: 'Conti nel derby come tifoso, separato dagli euro.',
+    supporterConsent: 'Tienimi aggiornato su come finisce la partita e sulle serate Una Vinta Lab',
+    supporterSubmit: 'Gioca lo stesso',
+    supporterDone: 'Sei in squadra. Ti scriviamo quando manca poco.',
+    supporterDuplicate: 'Sei già in squadra: ti scriviamo quando manca poco.',
     uniPlaceholder: 'Scegli il tuo ateneo',
-    amountLabel: 'Quanto vuoi donare?',
-    amounts: [1, 2, 5, 10],
-    defaultAmount: 2,
-    multiplierLine: (a, b) => `Il tuo ${a} diventa ${b}`,
-    multiplierSub: 'La Gates Foundation aggiunge 2 € per ogni euro donato.',
-    payLabel: 'Come vuoi pagare?',
-    payMethods: [
-      { id: 'satispay', label: 'Satispay' },
-      { id: 'card', label: 'Carta / Apple Pay / Google Pay' },
-    ],
-    modalTitle: 'Pagamento simulato',
-    modalBody: (amount, uni, method) => `Stai donando ${amount} per ${uni} con ${method}. È una simulazione: non verrà addebitato nulla.`,
-    confirm: 'Conferma la donazione',
-    cancel: 'Annulla',
-    processing: 'Registrazione in corso…',
-    errorUni: 'Scegli il tuo ateneo per continuare.',
-    rateLimited: (s) => `Hai appena donato: riprova tra ${s} secondi.`,
-    savedLive: 'Donazione registrata: la classifica si aggiorna per tutti.',
-    savedDemo: 'Modalità demo: donazione registrata solo su questo dispositivo.',
   },
 
   thanks: {
     eyebrow: 'Grazie',
-    title: 'La tua parte l\'hai fatta.',
-    body: (amount, total, uni) => `Il tuo ${amount} è diventato ${total} per ${uni}. Ora tocca ai tuoi amici: condividi la tua lista.`,
+    title: 'La tua parte è in campo',
+    body: (amount, total, uni) => `Hai scelto di donare ${amount} per ${uni}: con il raddoppio della Gates Foundation diventano ${total}. Completa la donazione nella pagina del Rotary che si è aperta.`,
+    popupBlocked: 'La pagina donazioni non si è aperta?',
+    openDonation: 'Apri la pagina donazioni',
+    toDerby: 'Guarda la tua barra nel derby',
+    toLab: 'Scegli la prossima battaglia',
     cardHeadline: 'La mia parte l\'ho fatta.',
     cardMyPart: (uni) => `La mia parte per ${uni}`,
     download: 'Scarica per le Stories',
     share: 'Condividi',
     copyLink: 'Copia il link',
     copied: 'Link copiato',
-    shareText: 'Questa la chiudiamo noi. La polio è al 99,9%: io la mia parte l\'ho fatta. #UnaVinta',
+    shareText: `Questa la chiudiamo noi: ${pct(POLIO.reductionPct)} di casi di polio in meno dal ${POLIO.baselineYear}, manca l'ultimo tratto. Io la mia parte l'ho fatta. #UnaVinta`,
     cardAlt: 'Anteprima della card per le Stories con la tua lista e la scritta «La mia parte l\'ho fatta.»',
     defaultWon: 'Il primo esame',
     defaultProblem: 'Clima',
+    demoNote: 'Modalità demo: la tua scelta è registrata solo su questo dispositivo.',
   },
 
   reward: {
     eyebrow: 'La ricompensa',
     title: 'I\'m part of the last 0.1%',
-    body: 'Chi dona riceve il braccialetto Una Vinta: si ritira al totem del proprio ateneo mostrando la conferma della donazione. È il pass per le serate Una Vinta Lab.',
-    steps: ['Spunta la tua parte', 'Mostra la conferma al totem del tuo ateneo', 'Entra alle serate Una Vinta Lab'],
+    body: 'Chi dona riceve il braccialetto Una Vinta: si ritira al totem del proprio ateneo mostrando la ricevuta della donazione. È il pass per le serate Una Vinta Lab.',
+    steps: ['Spunta la tua parte', 'Mostra la ricevuta al totem del tuo ateneo', 'Entra alle serate Una Vinta Lab'],
     imageAlt: 'Una studentessa sorride e mostra al polso il braccialetto blu e oro con la scritta I\'m part of the last 0.1%',
   },
 
-  next: {
-    eyebrow: 'Una Vinta Lab',
-    title: 'La prossima la scegliamo insieme',
-    intro: 'Chiusa la polio, la prossima partita è a Milano. Vota la causa che vuoi chiudere insieme.',
+  lab: {
+    kicker: 'Questa la chiudiamo noi. La prossima la scegliamo insieme.',
+    eyebrow: 'Rotary e Rotaract',
+    title: 'La prossima battaglia la scegli tu.',
+    columns: [
+      {
+        title: 'Il Rotary',
+        body: 'Dal 1985 guida la lotta alla polio, insieme a OMS, UNICEF e Gates Foundation. È una rete di professionisti che realizza progetti concreti nella propria città.',
+      },
+      {
+        title: 'Il Rotaract',
+        body: 'È il Rotary dei 18–30 anni. Puoi portare un\'idea, lavorarci con professionisti del Rotary e farla diventare un progetto vero a Milano.',
+      },
+    ],
+    equation: ['Competenze', 'Relazioni', 'Leadership'],
+    equationResult: 'Azioni che cambiano il mondo',
+    logos: [
+      // Prima prova il logo ufficiale (png), poi il segnaposto svg
+      { srcs: ['/logos/rotary-distretto-2041.png', '/logos/rotary-distretto-2041.svg'], alt: 'Rotary Distretto 2041' },
+      { srcs: ['/logos/rotaract.png', '/logos/rotaract.svg'], alt: 'Rotaract' },
+    ],
+    // Resta visibile finché la partnership non è confermata
+    rotaractConfirmed: false,
+    statusNote: 'I club Rotaract del Distretto 2041 sono partner in fase di coinvolgimento.',
+    boxTitle: 'Una Vinta Lab',
+    boxBody: 'Serate in ateneo con il Rotaract, in cui si sceglie e si progetta la prossima causa.',
     imageAlt: 'Studenti e professionisti attorno a un tavolo con computer e post-it durante una serata di lavoro',
-    voteLabel: 'Quale causa di Milano chiudiamo dopo?',
+    voteLabel: 'Da dove partiamo? Vota una causa di Milano',
     voteButton: 'Vota',
     votedLabel: 'Grazie, hai votato. Ecco come sta andando:',
     // Voti di partenza illustrativi
@@ -222,29 +322,19 @@ export const CONFIG = {
       { id: 'sport', label: 'Sport per ragazzi con disabilità', baseVotes: 389 },
       { id: 'studio', label: 'Uno spazio studio aperto la sera', baseVotes: 447 },
     ],
-    labTitle: 'Iscriviti alle serate Una Vinta Lab',
-    labBody: 'Studenti, professionisti e soci Rotary allo stesso tavolo, per trasformare la causa scelta in un progetto vero.',
+    formTitle: 'Entra nel Lab',
     nameLabel: 'Nome',
     emailLabel: 'Email',
     uniLabel: 'Ateneo',
+    battleLabel: 'Che battaglia vorresti chiudere?',
+    battleOptional: 'facoltativo',
     privacyLabel: 'Ho letto l\'informativa privacy e acconsento a essere contattato per le serate Una Vinta Lab.',
-    privacyLink: 'Leggi l\'informativa (segnaposto)',
-    submit: 'Iscrivimi',
-    success: (name) => `Ci vediamo al Lab, ${name}!`,
-    simulatedNote: 'Prototipo: nessun dato viene salvato o inviato.',
-  },
-
-  rotary: {
-    eyebrow: 'Il ruolo del Rotary',
-    title: 'Competenze + Relazioni + Leadership = Azioni che cambiano il mondo',
-    equation: ['Competenze', 'Relazioni', 'Leadership'],
-    result: 'Azioni che cambiano il mondo',
-    intro: 'Dal 1985 il Rotary guida la sfida alla polio con PolioPlus. Ora porta allo stesso tavolo studenti e professionisti di Milano.',
-    cards: [
-      { title: 'Competenze', body: 'Professionisti di ogni settore che mettono a disposizione quello che sanno fare.' },
-      { title: 'Relazioni', body: 'Una rete che collega università, imprese e istituzioni della città.' },
-      { title: 'Leadership', body: 'Persone che si prendono la responsabilità di portare un progetto fino in fondo.' },
-    ],
+    privacyLink: 'Informativa privacy',
+    submit: 'Entra in squadra',
+    saving: 'Un attimo…',
+    success: (name) => `Sei in squadra, ${name}! Ti scriviamo per la prima serata.`,
+    errorSave: 'Non siamo riusciti a salvare l\'iscrizione. Riprova tra qualche secondo.',
+    demoNote: 'Modalità demo: l\'iscrizione non viene salvata.',
     rotaractLabel: 'Scopri il Rotaract Milano',
     rotaractUrl: '#rotaract-milano', // segnaposto
   },
@@ -261,7 +351,8 @@ export const CONFIG = {
   demo: {
     minDelayMs: 4000,
     maxDelayMs: 8000,
-    amountPool: [1, 1, 1, 2, 2, 2, 5, 5, 10], // importi in euro donati (prima del ×3)
+    amountPool: [5, 5, 5, 10, 10, 10, 20, 2, 1], // importi in euro donati (prima del ×3)
+    supporterShare: 0.25, // quota di eventi simulati che sono «tifosi»
   },
 
   rateLimitSeconds: 5,

@@ -1,12 +1,18 @@
 /**
- * Store della classifica live.
+ * Store del derby live tra gli atenei.
  *
  * Modalità:
  *  - 'connecting' → avvio, in attesa di Supabase
- *  - 'live'       → Supabase Realtime: ogni INSERT su `donations` arriva a tutti i dispositivi
- *  - 'demo'       → chiavi mancanti, ?demo=1 o connessione caduta: donazioni simulate ogni 4–8 s
+ *  - 'live'       → Supabase Realtime: ogni nuovo evento in `derby_events` arriva a tutti i dispositivi
+ *  - 'demo'       → chiavi mancanti, ?demo=1 o connessione caduta: eventi simulati ogni 4–8 s
  *
- * L'interfaccia per React è useLiveStore() + onDonation(listener).
+ * Eventi del derby (nessun dato personale):
+ *  - 'intent'    → intento di donazione (conta come STIMA)
+ *  - 'supporter' → nuovo tifoso (conta a parte, non in euro)
+ *  - 'confirmed' → donazione confermata dal Distretto (conta se CONFIG.derbySource = 'confermate')
+ *
+ * API per React: useLiveStore(), onDerbyEvent(listener).
+ * Scritture: recordIntent(), addSupporter(), submitLabSignup().
  */
 import { useSyncExternalStore } from 'react'
 import { CONFIG } from '../config'
@@ -20,6 +26,8 @@ export const HAS_KEYS = Boolean(SUPABASE_URL && SUPABASE_KEY)
 const CONNECT_TIMEOUT_MS = 7000
 const RETRY_MS = 15000
 const RESYNC_MS = 30000
+const COUNTED_KIND = CONFIG.derbySource === 'confermate' ? 'confirmed' : 'intent'
+const FEED_KINDS = [COUNTED_KIND, 'supporter']
 
 // ---------------------------------------------------------------------------
 // Stato
@@ -34,19 +42,20 @@ function seedUniversities() {
     goalEur: u.goalEur,
     logo: u.logo,
     donatedEur: u.seedDonatedEur,
+    supporters: u.seedSupporters || 0,
   }))
 }
 
-// In demo il feed parte con qualche donazione recente illustrativa (già inclusa nei totali iniziali)
+// In demo il feed parte con qualche evento recente illustrativo (già incluso nei totali iniziali)
 function demoSeedRecent() {
   const now = Date.now()
   return [
-    { slug: 'bocconi', amountEur: 2, ago: 9 },
-    { slug: 'iulm', amountEur: 5, ago: 23 },
-    { slug: 'polimi', amountEur: 1, ago: 41 },
-    { slug: 'statale', amountEur: 10, ago: 66 },
-    { slug: 'cattolica', amountEur: 2, ago: 95 },
-  ].map((d, i) => ({ id: `seed-${i}`, slug: d.slug, amountEur: d.amountEur, createdAt: now - d.ago * 1000, source: 'sim' }))
+    { slug: 'bocconi', kind: 'intent', amountEur: 10, ago: 9 },
+    { slug: 'iulm', kind: 'supporter', amountEur: null, ago: 23 },
+    { slug: 'polimi', kind: 'intent', amountEur: 5, ago: 41 },
+    { slug: 'statale', kind: 'intent', amountEur: 20, ago: 66 },
+    { slug: 'cattolica', kind: 'intent', amountEur: 5, ago: 95 },
+  ].map((d, i) => ({ id: `seed-${i}`, slug: d.slug, kind: d.kind, amountEur: d.amountEur, createdAt: now - d.ago * 1000, source: 'sim' }))
 }
 
 const START_IN_DEMO = PARAMS.demo || !HAS_KEYS
@@ -55,12 +64,12 @@ let state = {
   mode: START_IN_DEMO ? 'demo' : 'connecting',
   modeReason: PARAMS.demo ? 'Modalità demo forzata (?demo=1)' : !HAS_KEYS ? 'Chiavi Supabase mancanti: dati simulati' : '',
   universities: seedUniversities(),
-  recent: START_IN_DEMO ? demoSeedRecent() : [], // [{ id, slug, amountEur, createdAt, source }]
+  recent: START_IN_DEMO ? demoSeedRecent() : [], // [{ id, slug, kind, amountEur, createdAt, source }]
   simPaused: false,
 }
 
 const listeners = new Set()
-const donationListeners = new Set()
+const eventListeners = new Set()
 const seenIds = new Set()
 
 function setState(patch) {
@@ -81,37 +90,44 @@ export function getLiveState() {
   return state
 }
 
-/** Ascolta ogni nuova donazione (per toast, lampeggi, aria-live). */
-export function onDonation(listener) {
-  donationListeners.add(listener)
-  return () => donationListeners.delete(listener)
+/** Ascolta ogni nuovo evento del derby (toast, lampeggi, aria-live). */
+export function onDerbyEvent(listener) {
+  eventListeners.add(listener)
+  return () => eventListeners.delete(listener)
 }
 
 // ---------------------------------------------------------------------------
-// Applicazione di una donazione allo stato locale (deduplicata per id)
+// Applicazione di un evento allo stato locale (deduplicato per id)
 // ---------------------------------------------------------------------------
 
-function applyDonation({ id, slug, amountEur, createdAt, source }) {
-  if (seenIds.has(id)) return false
-  seenIds.add(id)
+function applyEvent(ev) {
+  if (seenIds.has(ev.id)) return false
+  seenIds.add(ev.id)
   if (seenIds.size > 500) seenIds.delete(seenIds.values().next().value)
+  if (!FEED_KINDS.includes(ev.kind)) return false // es. 'confirmed' quando il derby conta la stima
 
   const prevLeader = leaderSlug(state.universities)
-  const universities = state.universities.map((u) =>
-    u.slug === slug ? { ...u, donatedEur: u.donatedEur + amountEur } : u,
-  )
-  const event = { id, slug, amountEur, createdAt, source }
-  const recent = [event, ...state.recent].slice(0, CONFIG.feedSize)
+  const universities = state.universities.map((u) => {
+    if (u.slug !== ev.slug) return u
+    if (ev.kind === 'supporter') return { ...u, supporters: u.supporters + 1 }
+    return { ...u, donatedEur: u.donatedEur + Number(ev.amountEur || 0) }
+  })
+  const recent = [ev, ...state.recent].slice(0, CONFIG.feedSize)
   setState({ universities, recent })
   const newLeader = leaderSlug(universities)
-  donationListeners.forEach((l) => l({ ...event, leaderChanged: prevLeader !== newLeader, leader: newLeader }))
+  eventListeners.forEach((l) => l({ ...ev, leaderChanged: prevLeader !== newLeader, leader: newLeader }))
   return true
 }
 
-function revertDonation({ id, slug, amountEur }) {
+function revertEvent(ev) {
+  seenIds.delete(ev.id)
   setState({
-    universities: state.universities.map((u) => (u.slug === slug ? { ...u, donatedEur: u.donatedEur - amountEur } : u)),
-    recent: state.recent.filter((r) => r.id !== id),
+    universities: state.universities.map((u) => {
+      if (u.slug !== ev.slug) return u
+      if (ev.kind === 'supporter') return { ...u, supporters: u.supporters - 1 }
+      return { ...u, donatedEur: u.donatedEur - Number(ev.amountEur || 0) }
+    }),
+    recent: state.recent.filter((r) => r.id !== ev.id),
   })
 }
 
@@ -149,8 +165,8 @@ export function uuid() {
 
 let simTimer = null
 
-function randomSimDonation() {
-  // Atenei più grandi ricevono donazioni più spesso (peso ∝ √studenti)
+function randomSimEvent() {
+  // Atenei più grandi ricevono eventi più spesso (peso ∝ √studenti)
   const unis = state.universities
   const weights = unis.map((u) => Math.sqrt(u.students))
   let r = Math.random() * weights.reduce((a, b) => a + b, 0)
@@ -159,16 +175,23 @@ function randomSimDonation() {
     r -= weights[i]
     if (r <= 0) { pick = unis[i]; break }
   }
+  const isSupporter = Math.random() < CONFIG.demo.supporterShare
   const pool = CONFIG.demo.amountPool
-  const amountEur = pool[Math.floor(Math.random() * pool.length)]
-  applyDonation({ id: uuid(), slug: pick.slug, amountEur, createdAt: Date.now(), source: 'sim' })
+  applyEvent({
+    id: uuid(),
+    slug: pick.slug,
+    kind: isSupporter ? 'supporter' : COUNTED_KIND,
+    amountEur: isSupporter ? null : pool[Math.floor(Math.random() * pool.length)],
+    createdAt: Date.now(),
+    source: 'sim',
+  })
 }
 
 function scheduleSim() {
   clearTimeout(simTimer)
   const { minDelayMs, maxDelayMs } = CONFIG.demo
   simTimer = setTimeout(() => {
-    if (state.mode === 'demo' && !state.simPaused && !document.hidden) randomSimDonation()
+    if (state.mode === 'demo' && !state.simPaused && !document.hidden) randomSimEvent()
     scheduleSim()
   }, minDelayMs + Math.random() * (maxDelayMs - minDelayMs))
 }
@@ -216,12 +239,25 @@ function withTimeout(promise, ms, label) {
   ])
 }
 
+/** Prepara il client e la mappa slug → id anche quando si scrive in modalità demo-fallback. */
+async function ensureIds() {
+  const sb = await getClient()
+  if (dbIdBySlug.size) return sb
+  const { data, error } = await withTimeout(sb.from('universities').select('id, slug'), CONNECT_TIMEOUT_MS, 'atenei')
+  if (error) throw error
+  dbIdBySlug = new Map(data.map((r) => [r.slug, r.id]))
+  slugByDbId = new Map(data.map((r) => [r.id, r.slug]))
+  return sb
+}
+
 async function loadTotals() {
   const sb = await getClient()
+  const donatedCol = COUNTED_KIND === 'confirmed' ? 'confirmed_donated_eur' : 'estimated_donated_eur'
   const [totals, recent] = await withTimeout(
     Promise.all([
-      sb.from('university_totals').select('id, slug, name, students, goal_eur, logo_url, donated_eur, sort_order').order('sort_order'),
-      sb.from('donations').select('id, university_id, amount_eur, created_at').order('created_at', { ascending: false }).limit(CONFIG.feedSize),
+      sb.from('university_totals').select(`id, slug, name, students, goal_eur, logo_url, sort_order, supporters, ${donatedCol}`).order('sort_order'),
+      sb.from('derby_events').select('id, university_id, kind, amount_eur, created_at').in('kind', FEED_KINDS)
+        .order('created_at', { ascending: false }).limit(CONFIG.feedSize),
     ]),
     CONNECT_TIMEOUT_MS,
     'lettura totali',
@@ -242,12 +278,16 @@ async function loadTotals() {
       students: r.students,
       goalEur: r.goal_eur,
       logo: r.logo_url ?? cfg.logo ?? null,
-      donatedEur: r.donated_eur,
+      donatedEur: Number(r[donatedCol]),
+      supporters: Number(r.supporters),
     }
   })
   const recentEvents = recent.data
     .filter((d) => slugByDbId.has(d.university_id))
-    .map((d) => ({ id: d.id, slug: slugByDbId.get(d.university_id), amountEur: d.amount_eur, createdAt: Date.parse(d.created_at), source: 'remote' }))
+    .map((d) => ({
+      id: d.id, slug: slugByDbId.get(d.university_id), kind: d.kind,
+      amountEur: d.amount_eur == null ? null : Number(d.amount_eur), createdAt: Date.parse(d.created_at), source: 'remote',
+    }))
   recentEvents.forEach((e) => seenIds.add(e.id))
   setState({ universities, recent: recentEvents })
 }
@@ -256,7 +296,10 @@ function onInsert(payload) {
   const d = payload.new
   const slug = slugByDbId.get(d.university_id)
   if (!slug) return
-  applyDonation({ id: d.id, slug, amountEur: d.amount_eur, createdAt: Date.parse(d.created_at) || Date.now(), source: 'remote' })
+  applyEvent({
+    id: d.id, slug, kind: d.kind, amountEur: d.amount_eur == null ? null : Number(d.amount_eur),
+    createdAt: Date.parse(d.created_at) || Date.now(), source: 'remote',
+  })
 }
 
 function scheduleRetry() {
@@ -289,10 +332,10 @@ async function connectLive() {
   }, CONNECT_TIMEOUT_MS)
 
   let wasDown = false
-  const ch = sb.channel('una-vinta-donations')
+  const ch = sb.channel('una-vinta-derby')
   channel = ch
   ch
-    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'donations' }, onInsert)
+    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'derby_events' }, onInsert)
     .subscribe((status, err) => {
       if (channel !== ch) return
       if (status === 'SUBSCRIBED') {
@@ -320,7 +363,7 @@ function startResync() {
 }
 
 // ---------------------------------------------------------------------------
-// API pubblica
+// Avvio
 // ---------------------------------------------------------------------------
 
 let started = false
@@ -343,9 +386,15 @@ export function startLiveStore() {
   })
 }
 
-const RATE_KEY = 'unavinta:lastDonationAt'
+/** Le scritture vanno al database se ci sono le chiavi e non siamo in ?demo=1. */
+const canWrite = () => HAS_KEYS && !PARAMS.demo
 
-/** Secondi da aspettare prima di poter donare di nuovo (anti-spam lato client). */
+// ---------------------------------------------------------------------------
+// Anti-spam lato client: un'azione ogni N secondi per dispositivo
+// ---------------------------------------------------------------------------
+
+const RATE_KEY = 'unavinta:lastActionAt'
+
 export function rateLimitRemaining() {
   try {
     const last = Number(localStorage.getItem(RATE_KEY) || 0)
@@ -356,49 +405,117 @@ export function rateLimitRemaining() {
   }
 }
 
-/**
- * Registra una donazione.
- * In live la scrive su Supabase (e la mostra subito: l'evento Realtime con lo stesso id viene ignorato).
- * Altrimenti la applica solo in locale.
- * @returns {Promise<{ saved: 'live' | 'local' }>}
- */
-export async function donate(slug, amountEur, { bypassRateLimit = false, source = 'self' } = {}) {
-  if (!bypassRateLimit) {
-    const wait = rateLimitRemaining()
-    if (wait > 0) {
-      const e = new Error('rate-limited')
-      e.wait = wait
-      throw e
-    }
-    try { localStorage.setItem(RATE_KEY, String(Date.now())) } catch { /* ignore */ }
+function takeRateLimit(bypass) {
+  if (bypass) return
+  const wait = rateLimitRemaining()
+  if (wait > 0) {
+    const e = new Error('rate-limited')
+    e.wait = wait
+    throw e
   }
+  try { localStorage.setItem(RATE_KEY, String(Date.now())) } catch { /* ignore */ }
+}
 
+// ---------------------------------------------------------------------------
+// Scritture
+// ---------------------------------------------------------------------------
+
+/**
+ * Registra un INTENTO di donazione prima del redirect alla pagina Rotary.
+ * L'id generato qui è il `ref` passato alla pagina donazioni.
+ * GDPR: l'email viene salvata solo se c'è l'opt-in.
+ * @returns {Promise<{ id: string, saved: 'live' | 'local' }>}
+ */
+export async function recordIntent(slug, amountEur, { email = null, optin = false, utmSource = null, utmCampaign = null, source = 'self', bypassRateLimit = false } = {}) {
+  takeRateLimit(bypassRateLimit)
   const id = uuid()
-  const event = { id, slug, amountEur, createdAt: Date.now(), source }
-  const dbId = dbIdBySlug.get(slug)
+  const ev = { id, slug, kind: 'intent', amountEur, createdAt: Date.now(), source }
+  const counts = COUNTED_KIND === 'intent'
 
-  if (HAS_KEYS && !PARAMS.demo && client && dbId != null) {
-    applyDonation(event) // ottimistico: la barra sale subito
+  if (canWrite()) {
+    let applied = false
     try {
+      const sb = await ensureIds()
+      if (counts) applied = applyEvent(ev) // ottimistico: la barra sale subito
       const { error } = await withTimeout(
-        client.from('donations').insert({ id, university_id: dbId, amount_eur: amountEur }),
+        sb.from('donation_intents').insert({
+          id,
+          university_id: dbIdBySlug.get(slug),
+          amount_eur: amountEur,
+          email: optin && email ? email.trim() : null,
+          optin: Boolean(optin && email),
+          utm_source: utmSource ? String(utmSource).slice(0, 100) : null,
+          utm_campaign: utmCampaign ? String(utmCampaign).slice(0, 100) : null,
+        }),
         8000,
-        'inserimento',
+        'salvataggio intento',
       )
       if (error) throw error
-      return { saved: 'live' }
+      return { id, saved: 'live' }
     } catch (err) {
-      console.warn('[Una Vinta] Inserimento non riuscito, resta solo in locale:', err?.message || err)
+      console.warn('[Una Vinta] Intento non salvato:', err?.message || err)
       if (state.mode === 'live') {
-        revertDonation(event)
+        if (applied) revertEvent(ev)
         throw err
       }
-      return { saved: 'local' }
+      // connessione caduta: resta in locale (il ref resta valido per la pagina Rotary)
+      if (counts && !applied) applyEvent(ev)
+      return { id, saved: 'local' }
     }
   }
 
-  applyDonation(event)
+  if (counts) applyEvent(ev)
+  return { id, saved: 'local' }
+}
+
+/**
+ * «Non ora? Gioca lo stesso»: registra un tifoso (email + consenso obbligatori).
+ * @returns {Promise<{ saved: 'live' | 'local', duplicate?: boolean }>}
+ */
+export async function addSupporter(slug, email, { source = 'self', bypassRateLimit = false } = {}) {
+  takeRateLimit(bypassRateLimit)
+  const id = uuid()
+  const ev = { id, slug, kind: 'supporter', amountEur: null, createdAt: Date.now(), source }
+  if (canWrite()) {
+    const sb = await ensureIds()
+    const { error } = await withTimeout(
+      sb.from('supporters').insert({ id, university_id: dbIdBySlug.get(slug), email: email.trim(), consent: true }),
+      8000,
+      'salvataggio tifoso',
+    )
+    if (error) {
+      if (error.code === '23505') return { saved: 'live', duplicate: true } // email già in squadra
+      throw error
+    }
+    applyEvent(ev)
+    return { saved: 'live' }
+  }
+  applyEvent(ev)
   return { saved: 'local' }
+}
+
+/**
+ * Iscrizione alle serate Una Vinta Lab (tabella lab_signups).
+ * @returns {Promise<{ saved: 'live' | 'local' }>}
+ */
+export async function submitLabSignup({ name, email, slug, battle }) {
+  takeRateLimit(false)
+  if (!canWrite()) return { saved: 'local' }
+  const sb = await ensureIds()
+  const { error } = await withTimeout(
+    sb.from('lab_signups').insert({
+      id: uuid(),
+      name: name.trim().slice(0, 80),
+      email: email.trim(),
+      university_id: dbIdBySlug.get(slug),
+      battle: battle?.trim() ? battle.trim().slice(0, 300) : null,
+      privacy_consent: true,
+    }),
+    8000,
+    'iscrizione Lab',
+  )
+  if (error) throw error
+  return { saved: 'live' }
 }
 
 // --- Pannello admin (?admin=1) ------------------------------------------------
@@ -412,4 +529,9 @@ export function adminResetDemo() {
 
 export function adminToggleSim() {
   setState({ simPaused: !state.simPaused })
+}
+
+/** Tifoso finto dal pannello admin: in demo solo locale, in live non scrive email inventate. */
+export function adminAddSupporterLocal(slug) {
+  applyEvent({ id: uuid(), slug, kind: 'supporter', amountEur: null, createdAt: Date.now(), source: 'admin' })
 }

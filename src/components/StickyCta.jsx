@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { CONFIG } from '../config'
 import { smoothScrollTo } from '../lib/motion'
 
-/** CTA fissa in basso su mobile: compare dopo l'hero, sparisce vicino a donazione e ringraziamento. */
+/** CTA fissa in basso su mobile: compare dopo l'hero, sparisce su donazione e Lab. */
 export function StickyCta({ hasThanks }) {
   const [show, setShow] = useState(false)
   useEffect(() => {
@@ -11,15 +11,15 @@ export function StickyCta({ hasThanks }) {
     const io = new IntersectionObserver((entries) => {
       entries.forEach((e) => seen.set(e.target.id, e.isIntersecting))
       const heroVisible = seen.get('top')
-      const blocking = seen.get('dona') || seen.get('grazie')
+      const blocking = seen.get('dona') || seen.get('lab')
       setShow(!heroVisible && !blocking)
     }, { threshold: 0 })
-    ;['top', 'dona', 'grazie'].forEach((id) => {
+    ;['top', 'dona', 'lab'].forEach((id) => {
       const el = document.getElementById(id)
       if (el) io.observe(el)
     })
     return () => io.disconnect()
-  }, [hasThanks]) // #grazie compare dopo la donazione
+  }, [hasThanks]) // dopo la donazione #dona è un nuovo nodo: va osservato di nuovo
 
   return (
     <div className={`sticky-cta${show ? ' is-visible' : ''}`} aria-hidden={!show}>

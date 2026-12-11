@@ -5,12 +5,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#17458F" />
     <title>Una Vinta – Chiudiamo la partita</title>
-    <meta name="description" content="La polio è al 99,9%. Sfida tra le università di Milano: 1 € ne vale 3. Questa la chiudiamo noi." />
+    <meta name="description" content="−99,9% di casi di polio dal 1988: manca l'ultimo tratto. Sfida tra le università di Milano: 1 € ne vale 3. Questa la chiudiamo noi." />
     <meta property="og:title" content="Una Vinta – Questa la chiudiamo noi." />
     <meta property="og:description" content="Non tutte le battaglie sono infinite. Questa possiamo vincerla adesso." />
     <meta property="og:image" content="/images/hero-studenti.jpg" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="preload" as="image" href="/images/hero-studenti.jpg" />
+    <script>
+      // /lab (annuncio «Entra in squadra») → /#lab, prima che parta l'app
+      if (location.pathname.replace(/\/+$/, '') === '/lab') history.replaceState(null, '', '/' + location.search + '#lab')
+    </script>
   </head>
   <body>
     <div id="root"></div>

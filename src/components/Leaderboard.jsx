@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { CONFIG, formatEur, formatInt, formatPct } from '../config'
-import { onDonation, pctOf, rankUniversities, useLiveStore } from '../live/store'
+import { onDerbyEvent, pctOf, rankUniversities, useLiveStore } from '../live/store'
 import { AnimatedNumber, prefersReducedMotion, smoothScrollTo, timeAgo, useNow } from '../lib/motion'
 import { IconArrowDown } from './Icons'
 
@@ -80,16 +80,20 @@ export function Leaderboard({ myUni, myDonation }) {
 
   useEffect(() => {
     const nameOf = (slug) => CONFIG.universities.find((u) => u.slug === slug)?.name || slug
-    return onDonation((e) => {
+    return onDerbyEvent((e) => {
       setFlashes((f) => ({ ...f, [e.slug]: e.id }))
-      const counted = formatEur(e.amountEur * M())
+      const isSupporter = e.kind === 'supporter'
+      const counted = formatEur(Number(e.amountEur || 0) * M())
       if (visibleRef.current || e.source === 'self') {
-        const toast = { id: e.id, amount: `+${counted}`, uni: nameOf(e.slug), self: e.source === 'self' }
+        const toast = isSupporter
+          ? { id: e.id, text: CONFIG.leaderboard.toastSupporter(nameOf(e.slug)), self: e.source === 'self' }
+          : { id: e.id, amount: `+${counted}`, uni: nameOf(e.slug), self: e.source === 'self' }
         setToasts((t) => [toast, ...t].slice(0, 3))
         setTimeout(() => setToasts((t) => t.filter((x) => x.id !== e.id)), 3400)
       }
-      // Annunci per screen reader, raggruppati al massimo ogni 5 s
-      pending.current.push(`+${counted} per ${nameOf(e.slug)}.${e.leaderChanged ? ` ${nameOf(e.leader)} passa in testa.` : ''}`)
+      // Annunci per screen reader, raggruppati
+      const msg = isSupporter ? CONFIG.leaderboard.toastSupporter(nameOf(e.slug)) : `+${counted} per ${nameOf(e.slug)}`
+      pending.current.push(`${msg}.${e.leaderChanged ? ` ${nameOf(e.leader)} passa in testa.` : ''}`)
       if (!announceTimer.current) {
         announceTimer.current = setTimeout(() => {
           setAnnouncement(pending.current.slice(-3).join(' '))
@@ -102,7 +106,9 @@ export function Leaderboard({ myUni, myDonation }) {
 
   useEffect(() => () => clearTimeout(announceTimer.current), [])
 
+  const estimate = CONFIG.derbySource !== 'confermate'
   const donated = universities.reduce((s, u) => s + u.donatedEur, 0)
+  const fans = universities.reduce((s, u) => s + u.supporters, 0)
   const total = donated * M()
   const goal = universities.reduce((s, u) => s + u.goalEur, 0)
   const cityPct = (total * 100) / goal
@@ -123,7 +129,7 @@ export function Leaderboard({ myUni, myDonation }) {
         {myDonation && (
           <div className="lb-mine-banner" role="status">
             <p>{L.afterDonation(formatEur(myDonation.amountEur * M()), myDonation.name)}</p>
-            <button type="button" className="btn btn-gold btn-sm" onClick={() => smoothScrollTo('grazie')}>
+            <button type="button" className="btn btn-gold btn-sm" onClick={() => smoothScrollTo('dona')}>
               {L.afterDonationCta} <IconArrowDown />
             </button>
           </div>
@@ -132,7 +138,7 @@ export function Leaderboard({ myUni, myDonation }) {
         <div className="lb-grid">
           <div className="city">
             <div className="city-top">
-              <h3>{L.cityLabel}</h3>
+              <h3>{L.cityLabel}{estimate && <span className="pill pill-est">{L.estimateTag}</span>}</h3>
               <p className="city-pct-wrap">
                 <strong className="city-pct"><AnimatedNumber value={cityPct} format={formatPct} /></strong>
                 <span className="city-pct-label">{L.cityPctLabel}</span>
@@ -143,6 +149,8 @@ export function Leaderboard({ myUni, myDonation }) {
             </div>
             <p className="city-sub">
               <AnimatedNumber value={doses} format={(v) => L.dosesLabel(formatInt(v), formatInt(dosesGoal))} />
+              {' · '}
+              {L.supportersLabel(formatInt(fans))}
             </p>
           </div>
 
@@ -165,6 +173,7 @@ export function Leaderboard({ myUni, myDonation }) {
                       <UniName u={u} />
                       {isLeader && <span className="pill pill-gold">{L.leaderLabel}</span>}
                       {isMine && <span className="pill pill-mine">{L.yourUniLabel}</span>}
+                      <span className="lb-fans">{L.supportersLabel(formatInt(u.supporters))}</span>
                     </div>
                     <div className="bar" aria-hidden="true">
                       <span style={{ width: `${Math.min(100, pct)}%` }} />
@@ -176,6 +185,7 @@ export function Leaderboard({ myUni, myDonation }) {
                     </strong>
                     <span className="lb-eur">
                       <AnimatedNumber value={u.donatedEur * M()} format={formatEur} />
+                      {estimate && <span className="sr-only"> (stima)</span>}
                     </span>
                   </div>
                 </li>
@@ -190,14 +200,18 @@ export function Leaderboard({ myUni, myDonation }) {
           </button>
         </div>
 
-        <p className="lb-note">{L.note}</p>
+        <p className="lb-note">{L.note}{estimate && <> {L.estimateNote}</>}</p>
         <p className="sr-only" aria-live="polite" aria-atomic="true">{announcement}</p>
       </div>
 
       <div className="toasts" aria-hidden="true">
         {toasts.map((t) => (
           <div key={t.id} className={`toast${t.self ? ' toast-self' : ''}`}>
-            <strong>{t.amount}</strong> per {t.uni} · {t.self ? 'la tua donazione' : 'adesso'}
+            {t.text ? (
+              <>{t.text} · {t.self ? 'sei tu' : 'adesso'}</>
+            ) : (
+              <><strong>{t.amount}</strong> per {t.uni} · {t.self ? 'la tua parte (stima)' : 'adesso'}</>
+            )}
           </div>
         ))}
       </div>
@@ -220,7 +234,7 @@ function Feed({ recent }) {
             <li key={r.id} className={r.source === 'self' ? 'is-self' : ''}>
               <span className="feed-dot" aria-hidden="true" />
               <span className="feed-uni">{nameOf(r.slug)}</span>
-              <span className="feed-amt">+{formatEur(r.amountEur * M())}</span>
+              <span className="feed-amt">{r.kind === 'supporter' ? L.feedSupporter : `+${formatEur(Number(r.amountEur || 0) * M())}`}</span>
               <span className="feed-time">{timeAgo(r.createdAt, now)}</span>
             </li>
           ))}

@@ -38,4 +38,17 @@ export const IconSettings = (p) => (
   <svg {...base} {...p}><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z" /></svg>
 )
 
-export const ICONS = { calendar: IconCalendar, trend: IconTrend, pin: IconPin }
+export const IconMountain = (p) => (
+  <svg {...base} {...p}><path d="M2.5 19.5l6.5-11 4 6.5 2.5-3.5 6 8z" /><path d="M7 12.4l2 1.6 1.6-1.4" /></svg>
+)
+export const IconChild = (p) => (
+  <svg {...base} {...p}><circle cx="12" cy="5.5" r="2.5" /><path d="M7 10.5l5 1.5 5-1.5M12 12v4M12 16l-3 5M12 16l3 5" /></svg>
+)
+export const IconRadar = (p) => (
+  <svg {...base} {...p}><circle cx="12" cy="12" r="8.5" /><circle cx="12" cy="12" r="4.5" /><path d="M12 12l5.5-5.5" /><circle cx="12" cy="12" r="1" /></svg>
+)
+export const IconExternal = (p) => (
+  <svg {...base} {...p}><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5" /></svg>
+)
+
+export const ICONS = { calendar: IconCalendar, trend: IconTrend, pin: IconPin, mountain: IconMountain, child: IconChild, radar: IconRadar }

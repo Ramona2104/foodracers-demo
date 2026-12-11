@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { CONFIG, formatEur } from '../config'
 import { canvasToBlob, drawSocialCard } from '../lib/socialCard'
 import { track } from '../lib/track'
-import { IconDownload, IconShare } from './Icons'
+import { IconDownload, IconExternal, IconShare } from './Icons'
 
 export function defaultListItems() {
   const A = CONFIG.agent
@@ -55,36 +55,45 @@ export function ThankYou({ donation, listResult }) {
   }
 
   return (
-    <section className="section section-blue thanks" id="grazie" aria-labelledby="thanks-title">
-      <div className="container thanks-layout">
-        <div className="thanks-text">
-          <p className="eyebrow eyebrow-light">{T.eyebrow}</p>
-          <h2 id="thanks-title">{T.title}</h2>
-          <p>{T.body(formatEur(donation.amountEur), formatEur(donation.amountEur * CONFIG.match.multiplier), donation.name)}</p>
-          <div className="thanks-actions">
-            <a
-              className={`btn btn-gold${url ? '' : ' is-disabled'}`}
-              href={url || undefined}
-              download={fileName}
-              aria-disabled={!url}
-              onClick={() => url && track('card_downloaded', { ateneo: donation.slug })}
-            >
-              <IconDownload /> {T.download}
-            </a>
-            {canShare ? (
-              <button type="button" className="btn btn-outline-light" onClick={share}><IconShare /> {T.share}</button>
-            ) : (
-              <button type="button" className="btn btn-outline-light" onClick={copyLink}>
-                <IconShare /> {copied ? T.copied : T.copyLink}
-              </button>
-            )}
-          </div>
-          {donation.saved === 'local' && <p className="thanks-mode">{CONFIG.donate.savedDemo}</p>}
+    <div className="container thanks-layout" id="grazie">
+      <div className="thanks-text">
+        <p className="eyebrow eyebrow-light">{T.eyebrow}</p>
+        <h2 id="thanks-title" tabIndex={-1}>{T.title}</h2>
+        <p>{T.body(formatEur(donation.amountEur), formatEur(donation.amountEur * CONFIG.match.multiplier), donation.name)}</p>
+        <p className="thanks-popup">
+          {T.popupBlocked}{' '}
+          <a href={donation.url} target="_blank" rel="noopener" onClick={() => track('donation_link_reopened', { ateneo: donation.slug })}>
+            {T.openDonation} <IconExternal width={14} height={14} />
+          </a>
+        </p>
+        <h3 className="thanks-card-title">{T.cardHeadline}</h3>
+        <div className="thanks-actions">
+          <a
+            className={`btn btn-gold${url ? '' : ' is-disabled'}`}
+            href={url || undefined}
+            download={fileName}
+            aria-disabled={!url}
+            onClick={() => url && track('card_downloaded', { ateneo: donation.slug })}
+          >
+            <IconDownload /> {T.download}
+          </a>
+          {canShare ? (
+            <button type="button" className="btn btn-outline-light" onClick={share}><IconShare /> {T.share}</button>
+          ) : (
+            <button type="button" className="btn btn-outline-light" onClick={copyLink}>
+              <IconShare /> {copied ? T.copied : T.copyLink}
+            </button>
+          )}
         </div>
-        <div className="card-preview">
-          {url ? <img src={url} alt={T.cardAlt} width="1080" height="1920" /> : <div className="card-skeleton" aria-hidden="true" />}
-        </div>
+        <ul className="thanks-links">
+          <li><a href={`#${CONFIG.anchors.derby}`}>{T.toDerby}</a></li>
+          <li><a href={`#${CONFIG.anchors.lab}`}>{T.toLab}</a></li>
+        </ul>
+        {donation.saved === 'local' && <p className="thanks-mode">{T.demoNote}</p>}
       </div>
-    </section>
+      <div className="card-preview">
+        {url ? <img src={url} alt={T.cardAlt} width="1080" height="1920" /> : <div className="card-skeleton" aria-hidden="true" />}
+      </div>
+    </div>
   )
 }

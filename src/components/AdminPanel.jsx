@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { CONFIG, formatEur } from '../config'
-import { adminResetDemo, adminToggleSim, donate, useLiveStore } from '../live/store'
+import { adminAddSupporterLocal, adminResetDemo, adminToggleSim, recordIntent, useLiveStore } from '../live/store'
 import { IconSettings } from './Icons'
 
 /** Pannello nascosto per la presentazione: ?admin=1 */
@@ -13,8 +13,8 @@ export function AdminPanel() {
 
   async function add() {
     try {
-      const r = await donate(uni, amount, { bypassRateLimit: true, source: 'admin' })
-      setMsg(r.saved === 'live' ? 'Scritta nel database ✓' : 'Aggiunta in locale (demo) ✓')
+      const r = await recordIntent(uni, amount, { bypassRateLimit: true, source: 'admin', utmSource: 'admin' })
+      setMsg(r.saved === 'live' ? 'Intento scritto nel database ✓' : 'Intento aggiunto in locale (demo) ✓')
     } catch (e) {
       setMsg(`Errore: ${e?.message || e}`)
     }
@@ -36,7 +36,10 @@ export function AdminPanel() {
           <select id="adm-amt" value={amount} onChange={(e) => setAmount(Number(e.target.value))}>
             {CONFIG.donate.amounts.map((a) => <option key={a} value={a}>{formatEur(a)} → {formatEur(a * CONFIG.match.multiplier)}</option>)}
           </select>
-          <button type="button" className="btn btn-gold btn-sm" onClick={add}>Aggiungi donazione</button>
+          <button type="button" className="btn btn-gold btn-sm" onClick={add}>Aggiungi intento di donazione</button>
+          <button type="button" className="btn btn-ghost btn-sm" onClick={() => { adminAddSupporterLocal(uni); setMsg('Tifoso aggiunto solo su questo schermo ✓') }}>
+            Aggiungi tifoso (solo locale)
+          </button>
           {mode === 'demo' && (
             <button type="button" className="btn btn-ghost btn-sm" onClick={adminToggleSim}>
               {simPaused ? 'Riprendi simulazione' : 'Metti in pausa la simulazione'}
@@ -51,7 +54,7 @@ export function AdminPanel() {
             Azzera dati demo
           </button>
           {mode === 'live' && (
-            <small>In LIVE si azzera dal SQL Editor di Supabase: <code>truncate table public.donations;</code></small>
+            <small>In LIVE si azzera dal SQL Editor di Supabase: <code>truncate public.donation_intents, public.supporters, public.derby_events;</code></small>
           )}
           {msg && <p className="admin-msg" role="status">{msg}</p>}
         </div>

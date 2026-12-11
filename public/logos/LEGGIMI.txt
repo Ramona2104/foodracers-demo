@@ -1,3 +1,15 @@
-Metti qui i loghi trasparenti degli atenei (pensati per stare su blu):
-logo-iulm-oro.png, logo-bocconi-bianco.png, logo-cattolica-bianco.png, logo-polimi-bianco.png
-Se un file manca, la classifica mostra il nome dell ateneo.
+LOGHI · basta copiare i file qui con questi nomi esatti: la pagina li usa da sola.
+
+Atenei (trasparenti, pensati per stare su blu):
+  logo-iulm-oro.png, logo-bocconi-bianco.png, logo-cattolica-bianco.png, logo-polimi-bianco.png
+  Se un file manca, la classifica mostra il nome dell'ateneo.
+
+Header e footer (entrambi presenti → sostituiscono il riquadro «Logo Rotary Distretto 2041 + End Polio Now»):
+  rotary-distretto-2041.png   (consigliata versione bianca/oro su trasparente: l'header è blu)
+  end-polio-now.png
+
+Sezione #lab:
+  rotary-distretto-2041.png   (stesso file di sopra)
+  rotaract.png
+  Finché i PNG mancano si vedono i segnaposto rotary-distretto-2041.svg e rotaract.svg (riquadri tratteggiati).
+  Quando la partnership Rotaract è confermata: src/config.js → lab.rotaractConfirmed = true (nasconde la nota di stato).
