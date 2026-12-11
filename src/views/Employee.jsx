@@ -68,7 +68,7 @@ export default function Employee(props) {
   }
 
   return (
-    <div className="relative">
+    <div className="relative overflow-x-clip">
     <CornerBlob className="pointer-events-none absolute left-0 top-0 hidden w-[230px] 2xl:block" />
     <div className="relative mx-auto grid max-w-[1180px] items-start gap-8 px-4 py-6 sm:px-6 lg:grid-cols-[minmax(0,1fr)_440px] lg:gap-12">
       <aside className="order-2 lg:order-1 lg:pt-10">

@@ -32,10 +32,8 @@ export default function Company({ budget, setBudget }) {
     return { spend, active, dinners: os.length, nights: dates.length, byWd, wellness, byRest, top }
   }, [])
 
-  const fee = s.dinners * billing.serviceFeePerDinner
-  const feeVat = fee * 0.22
   const mealsVat = s.spend - s.spend / (1 + billing.vatRate)
-  const invoiceTotal = s.spend + fee + feeVat
+  const invoiceTotal = s.spend // la fattura contiene solo il costo delle cene
   const usedPct = s.spend / rules.monthlyBudget
   const peak = [...s.byWd].sort((a, b) => b.avg - a.avg)[0]
   const maxWd = peak.avg
@@ -207,21 +205,11 @@ export default function Company({ budget, setBudget }) {
                       <td className="tnum py-1.5 text-right">{fmtEur(amount)}</td>
                     </tr>
                   ))}
-                  <tr className="border-b border-line/70">
-                    <td className="py-1.5">Servizio Foodracers for Business ({fmtEur(billing.serviceFeePerDinner)} a cena)</td>
-                    <td className="tnum py-1.5 text-right">{s.dinners}</td>
-                    <td className="tnum py-1.5 text-right">{fmtEur(fee)}</td>
-                  </tr>
-                  <tr className="border-b border-line/70 text-muted">
-                    <td className="py-1.5">IVA 22% sul servizio</td>
-                    <td />
-                    <td className="tnum py-1.5 text-right">{fmtEur(feeVat)}</td>
-                  </tr>
                 </tbody>
                 <tfoot>
                   <tr>
                     <td className="pt-3 text-[17px] font-bold">Totale da pagare</td>
-                    <td />
+                    <td className="tnum pt-3 text-right font-bold">{fmtNum(s.dinners)}</td>
                     <td className="tnum pt-3 text-right text-[22px] font-bold">{fmtEur(invoiceTotal)}</td>
                   </tr>
                 </tfoot>

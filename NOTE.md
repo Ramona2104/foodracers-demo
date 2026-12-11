@@ -7,7 +7,7 @@
 | Navigazione, filtri, profilo My Diet, carrello, ordine, budget | Funzionanti, ma solo in memoria (si azzerano ricaricando o con "Ripristina") |
 | Companion IA | Motore locale a regole. Il testo da modello linguistico è opzionale (vedi README) |
 | Ristoranti, piatti, azienda, ordini | Inventati: `src/data/*.json` |
-| Orario | Simulato ("Ora demo"). La demo è ambientata giovedì 10 dicembre 2026 |
+| Orario | Simulato ("Simula orario" in alto). La demo è ambientata giovedì 10 dicembre 2026 |
 | Stato dell'ordine | Dipende dall'orologio demo: prima delle 18:30 ricevuto, fino alle 20:05 in preparazione, fino alle 20:30 in consegna, poi consegnato |
 | Fattura, "Scarica PDF" | Anteprima calcolata dagli ordini. Il download è simulato |
 | Consenso GDPR | Schermata dimostrativa, nessuna informativa legale completa |
@@ -19,7 +19,7 @@
 - **Data della demo.** Giovedì, perché è la sera con più ristoranti di turno (Trattoria Rossi, Verde Cucina, Il Pescato) e con il dato "30% senza glutine" della vista Ristorante.
 - **Rotazione delle sere.** Ogni ristorante ha da 2 a 3 sere fisse dal lunedì al venerdì, e ogni sera ci sono 2-3 ristoranti di turno.
 - **Commissioni.** Tra 15% e 20% a seconda del ristorante. Il confronto è con una piattaforma al 33%.
-- **Ricavo dal lato azienda.** Oltre alle commissioni dei ristoranti, ho aggiunto un **canone di servizio di 1,50 € a cena** in fattura. È un'ipotesi di modello di business che non compare nel brief: si può togliere mettendo `serviceFeePerDinner` a 0 in `company.json`.
+- **Fattura all'azienda.** Contiene solo il costo delle cene, divise per ristorante. Foodracers guadagna dalla commissione che trattiene ai ristoranti, non da un canone a carico dell'azienda.
 - **Budget.** Il budget per cena (30 €) è un tetto: il carrello non permette di superarlo. Un secondo piatto è consentito se resta nel budget. Il budget mensile di riferimento è 18.000 €.
 - **Ordini del mese.** Novembre 2026, 820 cene, 94 dipendenti attivi su 120. Sono generati con un seed fisso, quindi i numeri delle slide restano stabili.
 - **Promemoria serale del companion.** Alle 17:30 il companion scrive al dipendente per chiedergli se si ferma e cosa gli va, ricordandogli di ordinare entro le 18:30. Alle 18:15 arriva un secondo e ultimo promemoria, solo se non ha ancora ordinato. Non scrive dopo la chiusura degli ordini, a chi ha già ordinato o a chi ha risposto "Stasera non mi fermo". Il dipendente può disattivarli in My Diet; gli orari sono in `company.json` (`reminders`).

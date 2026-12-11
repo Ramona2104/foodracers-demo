@@ -76,8 +76,8 @@ export default function App() {
         Concept per un progetto universitario (IULM) · non è un servizio ufficiale né affiliato a Foodracers · dati inventati
       </div>
       <header className="sticky top-0 z-30 bg-white/95 shadow-[0_2px_16px_rgba(0,0,0,0.05)] backdrop-blur">
-        <div className="mx-auto flex max-w-[1480px] flex-wrap items-center gap-x-5 gap-y-2 px-4 py-3 sm:px-6">
-          <div className="flex items-baseline gap-1.5 text-[24px] font-bold">
+        <div className="mx-auto flex max-w-[1720px] flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3 sm:px-6 2xl:gap-x-5">
+          <div className="flex items-baseline gap-1.5 text-[22px] font-bold 2xl:text-[24px]">
             <span className="text-brand">Foodracers</span>
             <span className="font-medium text-ink">for Business</span>
           </div>
@@ -89,7 +89,7 @@ export default function App() {
                 aria-current={view === v.id ? 'page' : undefined}
                 className={`flex min-h-11 items-center gap-2 rounded-full px-3.5 text-[15px] font-semibold uppercase transition ${view === v.id ? 'bg-brand text-white' : 'text-ink hover:text-brand'}`}
               >
-                <Icon name={v.icon} size={18} />
+                <Icon name={v.icon} size={18} className="hidden min-[1440px]:block" />
                 {v.label}
               </button>
             ))}
@@ -97,15 +97,15 @@ export default function App() {
           <div className="ml-auto flex flex-wrap items-center gap-2">
             <div className="flex items-center gap-2 rounded-full border border-line py-1 pl-4 pr-1" title="Orologio simulato della demo">
               <Icon name="clock" size={18} className="text-brand" />
-              <span className="hidden text-[14px] text-muted min-[1700px]:inline">Ora demo</span>
               <span className="tnum text-[18px] font-bold">{fmtTime(clock)}</span>
-              <div className="ml-1 flex gap-1">
+              <span className="ml-0.5 whitespace-nowrap border-l border-line pl-2.5 text-[14px] font-semibold text-muted">Simula orario</span>
+              <div className="flex gap-1">
                 {PRESETS.map((p) => (
                   <button
                     key={p.t}
                     onClick={() => setClock(toMin(p.t))}
                     title={p.hint}
-                    className={`tnum min-h-9 rounded-full px-2.5 text-[13px] font-semibold ${clock === toMin(p.t) ? 'bg-brand text-white' : 'bg-paper text-ink hover:text-brand'}`}
+                    className={`tnum min-h-9 rounded-full px-2 text-[13px] 2xl:px-2.5 font-semibold ${clock === toMin(p.t) ? 'bg-brand text-white' : 'bg-paper text-ink hover:text-brand'}`}
                   >
                     {p.label}
                   </button>
@@ -113,7 +113,7 @@ export default function App() {
               </div>
             </div>
             <span
-              className={`hidden rounded-full px-3 py-1 text-[13px] font-medium 2xl:inline ${llm ? 'bg-leaf-soft text-leaf' : 'bg-paper text-muted'}`}
+              className={`hidden rounded-full px-3 py-1 text-[13px] font-medium min-[1800px]:inline ${llm ? 'bg-leaf-soft text-leaf' : 'bg-paper text-muted'}`}
               title={llm ? 'Testi del companion scritti da un modello linguistico' : 'Risposte del companion generate in locale, senza rete'}
             >
               IA: {llm ? 'modello linguistico' : 'simulata'}

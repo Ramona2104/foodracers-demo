@@ -17,7 +17,6 @@
   },
   "billing": {
     "vatRate": 0.10,
-    "serviceFeePerDinner": 1.5,
     "invoicePrefix": "FFB-2026"
   }
 }

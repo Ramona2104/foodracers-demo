@@ -36,7 +36,7 @@ Il modello riceve **solo i piatti già scelti dal motore locale**, già filtrati
 
 ## Come fare la demo in 60 secondi
 
-L'orologio in alto ("Ora demo") parte alle 17:42. I pulsanti accanto lo spostano a 18:15, 18:31, 20:10 o 20:31. "Ripristina" riporta tutto all'inizio.
+L'orologio in alto parte alle 17:42 e non è l'ora vera: i pulsanti accanto all'etichetta "Simula orario" lo spostano a 18:15, 18:31, 20:10 o 20:31. "Ripristina" riporta tutto all'inizio.
 
 0. **Promemoria (5 s)**: appena si apre la vista Dipendente, sul telefono c'è la notifica del companion delle 17:30: "stasera ti fermi in ufficio? Dimmi cosa ti va e prenota la cena entro le 18:30". Chiudila con la ×; nel companion lo stesso messaggio ha le risposte rapide *Sì, mi fermo: scegli tu* e *Stasera non mi fermo*. Facoltativo: cliccando **18:15** arriva il secondo promemoria ("mancano 15 minuti"), solo se non hai ancora ordinato.
 1. **My Diet (10 s)**: nella vista Dipendente tocca *My Diet*. Mostra il consenso esplicito ai dati sanitari, spunta la casella e premi *Acconsento e continua*. Il profilo di esempio ha allergia alla frutta a guscio ed evita i peperoni. Premi *Salva e chiedi al companion*.
