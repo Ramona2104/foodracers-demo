@@ -62,7 +62,7 @@
     "allergens": ["glutine", "latte", "uova"], "tags": ["proteico"],
     "modifications": ["grana a parte", "porzione ridotta"] },
 
-  { "id": "vc1", "restaurantId": "verde-cucina", "name": "Curry di ceci speziato", "price": 12, "kcal": 590, "protein": "veg",
+  { "id": "vc1", "restaurantId": "verde-cucina", "name": "Riso basmati con curry di ceci speziato", "price": 12, "kcal": 590, "protein": "veg",
     "ingredients": ["ceci", "spinaci", "riso basmati", "cipolla", "aglio", "zenzero", "curcuma", "curry"],
     "allergens": [], "tags": ["vegano", "vegetariano", "senza glutine", "senza lattosio", "proteico", "bilanciato"],
     "modifications": ["poco piccante", "riso a parte"] },
@@ -79,7 +79,7 @@
     "allergens": ["frutta a guscio"], "tags": ["vegano", "vegetariano", "senza glutine", "senza lattosio", "leggero", "bilanciato"],
     "modifications": ["condimento a parte", "senza ravanelli"] },
   { "id": "vc5", "restaurantId": "verde-cucina", "name": "Risotto ai funghi", "price": 13, "kcal": 560, "protein": "veg",
-    "ingredients": ["riso carnaroli", "funghi misti", "brodo vegetale", "sedano", "vino bianco", "grana padano", "prezzemolo"],
+    "ingredients": ["riso carnaroli", "funghi porcini", "brodo vegetale", "sedano", "vino bianco", "grana padano", "prezzemolo"],
     "allergens": ["latte", "sedano", "solfiti"], "tags": ["vegetariano", "senza glutine"],
     "modifications": ["senza prezzemolo", "grana a parte"] },
 

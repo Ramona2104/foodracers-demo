@@ -1,4 +1,4 @@
-Foto dei piatti - 13 da Pexels, licenza gratuita (https://www.pexels.com/license/); 12 fornite a parte, con fonte e licenza da completare (vedi sotto)
+Foto dei piatti - 12 da Pexels, licenza gratuita (https://www.pexels.com/license/); 13 fornite a parte, con fonte e licenza da completare (vedi sotto)
 Formato: le foto Pexels sono 800x600 px (4:3); quelle fornite a parte hanno formati diversi. Nome file = id del piatto.
 
 tr1.jpg  Risotto alla milanese  foto fornita a parte per il progetto: fonte e licenza da completare
@@ -16,11 +16,11 @@ ob2.jpg  Ribollita  https://www.pexels.com/photo/6120511/
 ob3.jpg  Tagliata di manzo, rucola e grana  https://www.pexels.com/photo/34170688/
 ob4.jpg  Pici cacio e pepe  https://www.pexels.com/photo/546945/
 ob5.jpg  Lasagna al ragù  https://www.pexels.com/photo/5949900/
-vc1.jpg  Curry di ceci speziato  foto fornita a parte per il progetto: fonte e licenza da completare (nella foto c'è la filigrana "www.tavolartegusto.it")
+vc1.jpg  Riso basmati con curry di ceci speziato  foto fornita a parte per il progetto: fonte e licenza da completare (nella foto c'è la filigrana "www.tavolartegusto.it")
 vc2.jpg  Zuppa di farro e legumi  foto fornita a parte per il progetto: fonte e licenza da completare
 vc3.jpg  Burger di lenticchie  foto fornita a parte per il progetto: fonte e licenza da completare
 vc4.jpg  Insalata di quinoa, avocado e anacardi  foto fornita a parte per il progetto: fonte e licenza da completare
-vc5.jpg  Risotto ai funghi  https://www.pexels.com/photo/6406460/
+vc5.jpg  Risotto ai funghi  foto fornita a parte per il progetto: fonte e licenza da completare (nella foto c'è la firma "Rossella... pane e cioccolato©")
 ip1.jpg  Spaghetti alle vongole  foto fornita a parte per il progetto: fonte e licenza da completare
 ip2.jpg  Branzino alla griglia con limone  foto fornita a parte per il progetto: fonte e licenza da completare
 ip3.jpg  Salmone al forno con patate e limone  foto fornita a parte per il progetto: fonte e licenza da completare (nella foto c'è la filigrana "Ricette al Volo")
