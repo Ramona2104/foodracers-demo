@@ -8,7 +8,7 @@
     "allergens": ["glutine", "uova", "latte"], "tags": ["proteico"],
     "modifications": ["limone a parte", "tagliata a strisce"] },
   { "id": "tr3", "restaurantId": "trattoria-rossi", "name": "Spaghetti al pomodoro", "price": 10, "kcal": 540, "protein": "veg",
-    "ingredients": ["spaghetti di grano duro", "pomodoro", "basilico", "olio extravergine", "aglio"],
+    "ingredients": ["spaghetti di grano duro", "pomodorini", "basilico", "olio extravergine", "aglio"],
     "allergens": ["glutine"], "tags": ["vegano", "vegetariano", "senza lattosio"],
     "modifications": ["senza aglio", "porzione ridotta"] },
   { "id": "tr4", "restaurantId": "trattoria-rossi", "name": "Minestrone di verdure", "price": 9, "kcal": 310, "protein": "veg",

@@ -1,9 +1,9 @@
-Foto dei piatti - Pexels, licenza gratuita (https://www.pexels.com/license/), tranne tr1 (vedi sotto)
-Formato: 800x600 px (4:3), JPEG compresso (tr1: 1200x800). Nome file = id del piatto.
+Foto dei piatti - Pexels, licenza gratuita (https://www.pexels.com/license/), tranne tr1 e tr3 (vedi sotto)
+Formato: 800x600 px (4:3), JPEG compresso (tr1: 1200x800, tr3: 986x1472). Nome file = id del piatto.
 
 tr1.jpg  Risotto alla milanese  foto fornita a parte per il progetto: fonte e licenza da completare
 tr2.jpg  Cotoletta alla milanese con limone  https://www.pexels.com/photo/6419731/
-tr3.jpg  Spaghetti al pomodoro  https://www.pexels.com/photo/4518946/
+tr3.jpg  Spaghetti al pomodoro  foto fornita a parte per il progetto: fonte e licenza da completare
 tr4.jpg  Minestrone di verdure  https://www.pexels.com/photo/1703272/
 tr5.jpg  Pollo alle erbe con verdure grigliate  https://www.pexels.com/photo/1247677/
 bl1.jpg  Poke salmone e avocado  https://www.pexels.com/photo/6169445/
