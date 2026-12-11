@@ -62,10 +62,10 @@
     "allergens": ["glutine", "latte", "uova"], "tags": ["proteico"],
     "modifications": ["grana a parte", "porzione ridotta"] },
 
-  { "id": "vc1", "restaurantId": "verde-cucina", "name": "Curry di ceci speziato", "price": 12, "kcal": 430, "protein": "veg",
-    "ingredients": ["ceci", "pomodoro", "cipolla", "aglio", "zenzero", "curcuma", "curry", "menta"],
+  { "id": "vc1", "restaurantId": "verde-cucina", "name": "Curry di ceci speziato", "price": 12, "kcal": 590, "protein": "veg",
+    "ingredients": ["ceci", "spinaci", "riso basmati", "cipolla", "aglio", "zenzero", "curcuma", "curry"],
     "allergens": [], "tags": ["vegano", "vegetariano", "senza glutine", "senza lattosio", "proteico", "bilanciato"],
-    "modifications": ["poco piccante", "senza menta"] },
+    "modifications": ["poco piccante", "riso a parte"] },
   { "id": "vc2", "restaurantId": "verde-cucina", "name": "Zuppa di farro e legumi", "price": 13, "kcal": 450, "protein": "veg",
     "ingredients": ["farro", "fagioli borlotti", "patate", "carote", "sedano", "pomodoro", "prezzemolo", "olio extravergine"],
     "allergens": ["glutine", "sedano"], "tags": ["vegano", "vegetariano", "senza lattosio", "bilanciato"],
