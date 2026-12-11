@@ -1,0 +1,3 @@
+Metti qui i loghi trasparenti degli atenei (pensati per stare su blu):
+logo-iulm-oro.png, logo-bocconi-bianco.png, logo-cattolica-bianco.png, logo-polimi-bianco.png
+Se un file manca, la classifica mostra il nome dell ateneo.
