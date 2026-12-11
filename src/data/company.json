@@ -10,6 +10,7 @@
     "budgetPerDinner": 30,
     "minimumStayLabel": "dalle 20:00",
     "orderDeadline": "18:30",
+    "reminders": ["17:30", "18:15"],
     "deliveryTime": "20:30",
     "activeDays": [1, 2, 3, 4, 5],
     "monthlyBudget": 18000

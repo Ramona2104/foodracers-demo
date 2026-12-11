@@ -11,7 +11,8 @@
 | Stato dell'ordine | Dipende dall'orologio demo: prima delle 18:30 ricevuto, fino alle 20:05 in preparazione, fino alle 20:30 in consegna, poi consegnato |
 | Fattura, "Scarica PDF" | Anteprima calcolata dagli ordini. Il download è simulato |
 | Consenso GDPR | Schermata dimostrativa, nessuna informativa legale completa |
-| Login, pagamenti, mappe, notifiche | Fuori perimetro, assenti |
+| Promemoria serale | Simulato: notifica disegnata dentro il telefono, legata all'orologio demo. Nessuna notifica push reale |
+| Login, pagamenti, mappe | Fuori perimetro, assenti |
 
 ## Scelte di prodotto
 
@@ -21,6 +22,7 @@
 - **Ricavo dal lato azienda.** Oltre alle commissioni dei ristoranti, ho aggiunto un **canone di servizio di 1,50 € a cena** in fattura. È un'ipotesi di modello di business che non compare nel brief: si può togliere mettendo `serviceFeePerDinner` a 0 in `company.json`.
 - **Budget.** Il budget per cena (30 €) è un tetto: il carrello non permette di superarlo. Un secondo piatto è consentito se resta nel budget. Il budget mensile di riferimento è 18.000 €.
 - **Ordini del mese.** Novembre 2026, 820 cene, 94 dipendenti attivi su 120. Sono generati con un seed fisso, quindi i numeri delle slide restano stabili.
+- **Promemoria serale del companion.** Alle 17:30 il companion scrive al dipendente per chiedergli se si ferma e cosa gli va, ricordandogli di ordinare entro le 18:30. Alle 18:15 arriva un secondo e ultimo promemoria, solo se non ha ancora ordinato. Non scrive dopo la chiusura degli ordini, a chi ha già ordinato o a chi ha risposto "Stasera non mi fermo". Il dipendente può disattivarli in My Diet; gli orari sono in `company.json` (`reminders`).
 - **Privacy.** L'azienda vede solo aggregati, il ristorante riceve solo le modifiche del piatto. Il consenso ai dati sanitari è separato da quello facoltativo per le statistiche anonime.
 
 ## Regole di sicurezza del companion

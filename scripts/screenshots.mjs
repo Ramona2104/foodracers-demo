@@ -32,6 +32,11 @@ const phone = page.locator('#phone-scroll')
 await page.goto(url + '/#dipendente')
 await page.waitForLoadState('networkidle')
 
+// 7. Promemoria serale: alle 17:30 il companion scrive a Giulia
+await page.locator('#reminder-banner').waitFor()
+await shot('07-promemoria-notifica')
+await page.getByRole('button', { name: 'Chiudi la notifica' }).click()
+
 // 5. Consenso My Diet (GDPR art. 9)
 await page.getByRole('button', { name: 'My Diet', exact: true }).last().click()
 await page.getByText('Acconsento esplicitamente').click()
@@ -41,6 +46,8 @@ await shot('05-consenso-my-diet')
 await page.getByRole('button', { name: 'Acconsento e continua' }).click()
 await page.getByRole('button', { name: /Salva e chiedi al companion/ }).click()
 await page.waitForTimeout(700)
+await phone.evaluate((el) => (el.scrollTop = el.querySelector('#companion').offsetTop - 8))
+await shot('08-promemoria-companion')
 await page.getByRole('button', { name: 'Qualcosa di leggero, niente latticini' }).click()
 await page.waitForTimeout(1200)
 await phone.evaluate((el) => {

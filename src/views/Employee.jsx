@@ -9,6 +9,30 @@ import { SUGGESTIONS, blockedAllergens, checkDish, llmText, recommend } from '..
 const DEADLINE = toMin(company.rules.orderDeadline)
 const DELIVERY = toMin(company.rules.deliveryTime)
 const PICKUP = toMin('20:05')
+const [REMIND, LAST_CALL] = company.rules.reminders.map(toMin)
+
+// Promemoria serale del companion: quale è attivo adesso (null, 'first' o 'last').
+// Solo se attivi in My Diet, prima della chiusura ordini e se Giulia non ha ancora ordinato.
+function activeReminder({ clock, order, reminders, skipTonight }) {
+  if (!reminders || skipTonight || order || clock < REMIND || clock >= DEADLINE) return null
+  return clock >= LAST_CALL ? 'last' : 'first'
+}
+
+function reminderMsg(kind, clock, budget) {
+  if (kind === 'last')
+    return {
+      from: 'bot',
+      kind: 'reminder',
+      time: company.rules.reminders[1],
+      text: `Mancano ${DEADLINE - clock} minuti alla chiusura degli ordini delle ${company.rules.orderDeadline} e non hai ancora ordinato. Se stasera ti fermi, dimmi cosa ti va e ti preparo la scelta in un attimo.`,
+    }
+  return {
+    from: 'bot',
+    kind: 'reminder',
+    time: company.rules.reminders[0],
+    text: `Ciao Giulia! Stasera ti fermi in ufficio? Ricordati di prenotare la cena entro le ${company.rules.orderDeadline}: arriva in reception alle ${company.rules.deliveryTime} e Alfa Advisory la paga fino a ${fmtEur(budget)}. Cosa ti va di mangiare?`,
+  }
+}
 
 function orderStage(clock) {
   if (clock < DEADLINE) return 0 // ricevuto
@@ -19,7 +43,7 @@ function orderStage(clock) {
 
 const STEPS = [
   { id: 'diet', n: 1, title: 'Profilo My Diet', text: 'Consenso esplicito ai dati sanitari, poi allergie, dieta e ingredienti da evitare.' },
-  { id: 'home', n: 2, title: 'Companion IA', text: 'Tocca un messaggio suggerito: consiglia solo piatti sicuri per il profilo e nel budget.' },
+  { id: 'home', n: 2, title: 'Companion IA', text: 'Alle 17:30 scrive lui: chiede cosa ti va e ricorda di ordinare. Consiglia solo piatti sicuri per il profilo e nel budget.' },
   { id: 'order', n: 3, title: 'Ordine per le 20:30', text: 'Modifiche solo tra quelle ammesse dal ristorante. Lo stato segue l’orologio demo.' },
 ]
 
@@ -28,8 +52,20 @@ export default function Employee(props) {
   const [screen, setScreen] = useState('home')
   const [sheet, setSheet] = useState(null) // { dish, mods }
   const [cart, setCart] = useState([])
+  const [dismissed, setDismissed] = useState([]) // notifiche già aperte o chiuse
 
   const current = screen
+  const reminder = activeReminder(props)
+  const openReminder = () => {
+    setDismissed((d) => [...d, reminder])
+    setSheet(null)
+    setScreen('home')
+    setTimeout(() => {
+      const sc = document.getElementById('phone-scroll')
+      const el = document.getElementById('companion')
+      if (sc && el) sc.scrollTo({ top: sc.scrollTop + el.getBoundingClientRect().top - sc.getBoundingClientRect().top - 8, behavior: 'smooth' })
+    }, 60)
+  }
 
   return (
     <div className="relative">
@@ -103,6 +139,9 @@ export default function Employee(props) {
                 }}
               />
             )}
+            {reminder && !dismissed.includes(reminder) && (
+              <ReminderBanner kind={reminder} clock={props.clock} onOpen={openReminder} onClose={() => setDismissed((d) => [...d, reminder])} />
+            )}
           </div>
         </Phone>
       </div>
@@ -123,6 +162,35 @@ function Phone({ clock, children }) {
           </span>
         </div>
         <div className="h-[calc(100%-44px)]">{children}</div>
+      </div>
+    </div>
+  )
+}
+
+function ReminderBanner({ kind, clock, onOpen, onClose }) {
+  const { reminders, orderDeadline } = company.rules
+  const text =
+    kind === 'last'
+      ? `Mancano ${DEADLINE - clock} minuti: ordina la cena entro le ${orderDeadline}, oppure dimmi che stasera non ti fermi.`
+      : `Ciao Giulia, stasera ti fermi in ufficio? Dimmi cosa ti va e prenota la cena entro le ${orderDeadline}.`
+  return (
+    <div className="rise absolute inset-x-2.5 top-1 z-30" role="status" id="reminder-banner">
+      <div className="flex items-start gap-1 rounded-[22px] bg-white/95 p-3 shadow-[0_14px_36px_rgba(0,0,0,0.2)] ring-1 ring-black/5 backdrop-blur">
+        <button onClick={onOpen} className="flex min-w-0 flex-1 items-start gap-2.5 text-left">
+          <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-brand text-white">
+            <Icon name="bell" size={20} />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="flex items-baseline justify-between gap-2 text-[13px] font-semibold text-muted">
+              <span>Companion</span>
+              <span className="tnum">{kind === 'last' ? reminders[1] : reminders[0]}</span>
+            </span>
+            <span className="mt-0.5 block text-[15px] font-semibold leading-snug text-ink">{text}</span>
+          </span>
+        </button>
+        <button onClick={onClose} aria-label="Chiudi la notifica" className="-mr-1 -mt-1 grid size-8 shrink-0 place-items-center rounded-full text-muted hover:text-ink">
+          <Icon name="x" size={16} />
+        </button>
       </div>
     </div>
   )
@@ -257,10 +325,29 @@ function Home(props) {
   )
 }
 
-function Companion({ profile, consent, budget, llm, openDish, closed, order, setScreen }) {
-  const [msgs, setMsgs] = useState([
-    { from: 'bot', text: 'Ciao Giulia! Dimmi cosa ti va stasera: scelgo solo tra i piatti dei ristoranti di turno, rispettando il tuo profilo e il budget.' },
+function Companion({ profile, consent, budget, llm, openDish, closed, order, setScreen, clock, reminders, skipTonight, setSkipTonight }) {
+  const firstReminder = activeReminder({ clock, order, reminders, skipTonight })
+  const [msgs, setMsgs] = useState(() => [
+    firstReminder
+      ? reminderMsg(firstReminder, clock, budget)
+      : { from: 'bot', text: 'Ciao Giulia! Dimmi cosa ti va stasera: scelgo solo tra i piatti dei ristoranti di turno, rispettando il tuo profilo e il budget.' },
   ])
+  const lastCallSent = useRef(firstReminder === 'last')
+  // Alle 18:15, se Giulia non ha ancora ordinato, il companion le riscrive
+  useEffect(() => {
+    if (lastCallSent.current || activeReminder({ clock, order, reminders, skipTonight }) !== 'last') return
+    lastCallSent.current = true
+    setMsgs((m) => [...m, reminderMsg('last', clock, budget)])
+  }, [clock, order, reminders, skipTonight, budget])
+
+  const decline = () => {
+    setSkipTonight(true)
+    setMsgs((m) => [
+      ...m,
+      { from: 'me', text: 'Stasera non mi fermo' },
+      { from: 'bot', text: `Va bene, niente cena in ufficio stasera: non ti scrivo più fino a domani alle ${company.rules.reminders[0]}. Se cambi idea puoi ordinare qui fino alle ${company.rules.orderDeadline}.` },
+    ])
+  }
   const [input, setInput] = useState('')
   const [busy, setBusy] = useState(false)
   const turn = useRef(0)
@@ -303,6 +390,11 @@ function Companion({ profile, consent, budget, llm, openDish, closed, order, set
         <div className="grid gap-2">
           {msgs.map((m, i) => (
             <div key={i} className={`rise ${m.from === 'me' ? 'justify-self-end' : ''}`}>
+              {m.kind === 'reminder' && (
+                <div className="mb-1 flex items-center gap-1 px-1 text-[12px] font-semibold text-brand">
+                  <Icon name="bell" size={14} /> Promemoria delle {m.time}
+                </div>
+              )}
               <div className={`max-w-[290px] rounded-2xl px-3 py-2 text-[15px] leading-snug ${m.from === 'me' ? 'rounded-br-md bg-brand text-white' : 'rounded-bl-md bg-white'}`}>
                 {m.text}
               </div>
@@ -311,6 +403,16 @@ function Companion({ profile, consent, budget, llm, openDish, closed, order, set
                   {m.picks.map((p) => (
                     <PickCard key={p.dish.id} pick={p} budget={budget} disabled={closed || !!order} onOrder={() => openDish({ dish: p.dish, mods: p.mods })} />
                   ))}
+                </div>
+              )}
+              {m.kind === 'reminder' && i === msgs.length - 1 && !busy && !order && !closed && (
+                <div className="mt-2 flex flex-wrap gap-1.5" id="reminder-replies">
+                  <button onClick={() => ask('Sì, mi fermo: scegli tu')} className="min-h-10 rounded-full bg-brand px-3.5 text-[14px] font-semibold text-white hover:bg-brand-dark">
+                    Sì, mi fermo: scegli tu
+                  </button>
+                  <button onClick={decline} className="min-h-10 rounded-full border border-line bg-white px-3.5 text-[14px] font-semibold text-ink hover:border-brand">
+                    Stasera non mi fermo
+                  </button>
                 </div>
               )}
             </div>
@@ -630,7 +732,7 @@ function Confirmation({ order, setOrder, clock, budget, setCart }) {
 
 /* ---------- My Diet: consenso e profilo ---------- */
 
-function Diet({ consent, setConsent, analyticsConsent, setAnalyticsConsent, profile, setProfile, setScreen }) {
+function Diet({ consent, setConsent, analyticsConsent, setAnalyticsConsent, profile, setProfile, setScreen, reminders, setReminders }) {
   const [agree, setAgree] = useState(false)
   const [agree2, setAgree2] = useState(analyticsConsent)
   const [draft, setDraft] = useState('')
@@ -769,6 +871,21 @@ function Diet({ consent, setConsent, analyticsConsent, setAnalyticsConsent, prof
             </Chip>
           ))}
         </div>
+      </Section>
+      <Section title="Promemoria serale" hint={`Il companion ti scrive alle ${company.rules.reminders.join(' e alle ')}, solo nei giorni con la cena offerta e solo se non hai ancora ordinato.`}>
+        <button
+          role="switch"
+          aria-checked={reminders}
+          onClick={() => setReminders((v) => !v)}
+          className="flex min-h-12 w-full items-center justify-between gap-3 rounded-2xl border border-line px-3 text-left"
+        >
+          <span className="flex items-center gap-2 text-[15px] font-semibold">
+            <Icon name="bell" size={18} className="text-brand" /> {reminders ? 'Promemoria attivi' : 'Promemoria disattivati'}
+          </span>
+          <span className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${reminders ? 'bg-brand' : 'bg-line'}`}>
+            <span className={`absolute top-0.5 size-6 rounded-full bg-white shadow transition-all ${reminders ? 'left-[22px]' : 'left-0.5'}`} />
+          </span>
+        </button>
       </Section>
       <button
         onClick={() => {

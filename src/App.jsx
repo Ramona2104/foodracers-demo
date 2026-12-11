@@ -14,6 +14,7 @@ const VIEWS = [
 const START = toMin('17:42')
 const PRESETS = [
   { t: '17:42', label: '17:42', hint: 'ordini aperti' },
+  { t: '18:15', label: '18:15', hint: 'ultimo promemoria' },
   { t: '18:31', label: '18:31', hint: 'ordini chiusi' },
   { t: '20:10', label: '20:10', hint: 'in consegna' },
   { t: '20:31', label: '20:31', hint: 'consegnato' },
@@ -33,6 +34,8 @@ export default function App() {
   const [order, setOrder] = useState(null)
   const [budget, setBudget] = useState(company.rules.budgetPerDinner)
   const [llm, setLlm] = useState(false)
+  const [reminders, setReminders] = useState(true) // promemoria serale del companion
+  const [skipTonight, setSkipTonight] = useState(false) // "stasera non mi fermo"
   const [resetKey, setResetKey] = useState(0)
 
   useEffect(() => {
@@ -60,10 +63,12 @@ export default function App() {
     setProfile(EMPTY_PROFILE)
     setOrder(null)
     setBudget(company.rules.budgetPerDinner)
+    setReminders(true)
+    setSkipTonight(false)
     setResetKey((k) => k + 1)
   }
 
-  const shared = { clock, setClock, consent, setConsent, analyticsConsent, setAnalyticsConsent, profile, setProfile, order, setOrder, budget, setBudget, llm, go }
+  const shared = { clock, setClock, consent, setConsent, analyticsConsent, setAnalyticsConsent, profile, setProfile, order, setOrder, budget, setBudget, llm, go, reminders, setReminders, skipTonight, setSkipTonight }
 
   return (
     <div className="flex min-h-full flex-col">
@@ -92,7 +97,7 @@ export default function App() {
           <div className="ml-auto flex flex-wrap items-center gap-2">
             <div className="flex items-center gap-2 rounded-full border border-line py-1 pl-4 pr-1" title="Orologio simulato della demo">
               <Icon name="clock" size={18} className="text-brand" />
-              <span className="hidden text-[14px] text-muted 2xl:inline">Ora demo</span>
+              <span className="hidden text-[14px] text-muted min-[1700px]:inline">Ora demo</span>
               <span className="tnum text-[18px] font-bold">{fmtTime(clock)}</span>
               <div className="ml-1 flex gap-1">
                 {PRESETS.map((p) => (

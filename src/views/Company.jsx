@@ -150,6 +150,11 @@ export default function Company({ budget, setBudget }) {
             <RuleRow label="Ordini entro">
               <b className="tnum">{rules.orderDeadline}</b>
             </RuleRow>
+            <RuleRow label="Promemoria del companion">
+              <b>
+                <span className="tnum">{rules.reminders.join(' e ')}</span>, a chi non ha ordinato
+              </b>
+            </RuleRow>
             <RuleRow label="Consegna unica">
               <b>
                 <span className="tnum">{rules.deliveryTime}</span>, {company.deliveryPoint.toLowerCase()}
