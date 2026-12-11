@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { CornerBlob, Icon, RoundBlob, Tag } from '../components/ui.jsx'
-import { DishArt, RestaurantLogo } from '../components/art.jsx'
+import { DishPhoto, RestaurantLogo } from '../components/art.jsx'
 import {
   ALLERGENS, DIETS, FILTER_TAGS, INTOLERANCES, TASTES, SAMPLE_PROFILE, TONIGHT,
   company, fmtEur, fmtTime, restaurantById, toMin, tonightDishes, tonightRestaurants,
@@ -299,7 +299,7 @@ function Home(props) {
                       onClick={() => openDish({ dish: d, mods: c.autoMods || [] })}
                       className={`flex items-start gap-3 rounded-[20px] border border-line p-2.5 text-left shadow-[0_4px_18px_rgba(0,0,0,0.05)] transition hover:border-brand ${c.ok ? 'bg-white' : 'bg-paper'}`}
                     >
-                      <DishArt dish={d} size={66} rounded={16} className={c.ok ? '' : 'opacity-45 grayscale'} />
+                      <DishPhoto dish={d} size={66} rounded={16} className={c.ok ? '' : 'opacity-45 grayscale'} />
                       <div className="min-w-0 flex-1">
                       <div className="flex items-start justify-between gap-3">
                         <span className={`min-w-0 text-[16px] font-bold leading-snug ${c.ok ? '' : 'text-muted'}`}>{d.name}</span>
@@ -477,7 +477,7 @@ function PickCard({ pick, budget, onOrder, disabled }) {
   return (
     <div className="rounded-[20px] border border-line bg-white p-3 shadow-[0_4px_18px_rgba(0,0,0,0.05)]">
       <div className="flex items-start gap-3">
-        <DishArt dish={dish} size={76} rounded={18} />
+        <DishPhoto dish={dish} size={76} rounded={18} />
         <div className="min-w-0 flex-1">
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0 text-[16px] font-bold leading-snug">{dish.name}</div>
@@ -543,7 +543,7 @@ function DishSheet({ sheet, profile, consent, budget, cart, order, clock, onClos
     <div className="absolute inset-0 z-20 flex flex-col justify-end bg-ink/40" onClick={onClose}>
       <div className="rise max-h-[88%] overflow-y-auto rounded-t-[28px] bg-white p-5 no-scrollbar" onClick={(e) => e.stopPropagation()} role="dialog" aria-label={dish.name}>
         <div className="flex items-start gap-3">
-          <DishArt dish={dish} size={92} rounded={20} />
+          <DishPhoto dish={dish} size={92} rounded={20} />
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-1.5 text-[13px] font-bold text-brand">
               <RestaurantLogo id={r.id} size={20} />
@@ -627,7 +627,7 @@ function OrderScreen({ cart, setCart, order, setOrder, budget, clock, setScreen 
           <div className="mt-4 grid gap-2">
             {cart.map((it, i) => (
               <div key={i} className="flex items-start gap-3 rounded-2xl border border-line p-3">
-                <DishArt dish={it.dish} size={54} rounded={14} />
+                <DishPhoto dish={it.dish} size={54} rounded={14} />
                 <div className="min-w-0 flex-1">
                   <div className="text-[16px] font-bold leading-snug">{it.dish.name}</div>
                   <div className="text-[13px] text-muted">{restaurantById[it.dish.restaurantId].name}</div>
@@ -720,7 +720,7 @@ function Confirmation({ order, setOrder, clock, budget, setCart }) {
       <div className="grid gap-2">
         {order.items.map((it, i) => (
           <div key={i} className="flex items-center gap-3 border-b border-line pb-2 text-[15px]">
-            <DishArt dish={it.dish} size={46} rounded={12} />
+            <DishPhoto dish={it.dish} size={46} rounded={12} />
             <div className="min-w-0 flex-1">
               <div className="font-bold">{it.dish.name}</div>
               <div className="text-[13px] text-muted">

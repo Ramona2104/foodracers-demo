@@ -53,12 +53,15 @@ src/
   lib/data.js      caricamento dati, allergeni UE, formattazione
   lib/companion.js motore del companion (regole di sicurezza) + chiamata opzionale al modello
   components/ui.jsx   icone, card, tag e forme decorative
-  components/art.jsx  loghi dei ristoranti e illustrazioni dei piatti (SVG originali)
+  components/art.jsx  loghi dei ristoranti (SVG originali) e foto dei piatti
+  assets/dishes/      foto dei piatti ritagliate e compresse (incluse nel file pubblicato)
   views/           Employee.jsx, Restaurant.jsx, Company.jsx
 scripts/
   generate-orders.mjs   genera un mese di ordini finti
   companion-api.mjs     endpoint opzionale /api/companion (solo in sviluppo)
   screenshots.mjs       immagini per le slide
+  prepare-dish-photos.py  ritaglia e comprime le foto dei piatti (richiede Pillow)
+public/dishes/      foto originali dei piatti (Pexels) e FONTI.txt
 screenshots/        PNG 16:9 (3200×1800)
 NOTE.md             scelte fatte e cosa resta simulato
 ```

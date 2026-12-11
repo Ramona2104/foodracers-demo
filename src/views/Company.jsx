@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Bar, Card, CornerBlob, Icon, IconBadge, Label } from '../components/ui.jsx'
-import { DishArt, RestaurantLogo } from '../components/art.jsx'
+import { DishPhoto, RestaurantLogo } from '../components/art.jsx'
 import {
   MONTH_LABEL, WEEKDAYS, WEEKDAYS_SHORT, company, dishById, fmtEur, fmtEur0, fmtNum, fmtPct, ordersData, restaurantById,
   restaurants, weekdayOf,
@@ -105,7 +105,7 @@ export default function Company({ budget, setBudget }) {
           <ul className="grid gap-1.5">
             {s.top.map(([id, n]) => (
               <li key={id} className="flex items-center gap-3 text-[15px]">
-                <DishArt dish={dishById[id]} size={40} rounded={11} />
+                <DishPhoto dish={dishById[id]} size={40} rounded={11} />
                 <span className="min-w-0 flex-1">
                   {dishById[id].name} <span className="text-muted">· {restaurantById[dishById[id].restaurantId].name}</span>
                 </span>

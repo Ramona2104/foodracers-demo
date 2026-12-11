@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Bar, Card, CornerBlob, Icon, IconBadge, Label, Tag } from '../components/ui.jsx'
-import { DishArt, RestaurantLogo } from '../components/art.jsx'
+import { DishPhoto, RestaurantLogo } from '../components/art.jsx'
 import {
   MONTH_LABEL, TONIGHT, WEEKDAYS, WEEKDAYS_SHORT, company, dishById, dishes, fmtEur, fmtEur0, fmtNum, fmtPct,
   nightsLabel, ordersData, restaurants, toMin,
@@ -112,7 +112,7 @@ export default function Restaurant({ clock, order }) {
                   <div className="grid gap-2.5">
                     {tonight.rows.map(({ d, n }) => (
                       <div key={d.id} className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1">
-                        <DishArt dish={d} size={44} rounded={12} className="row-span-2" />
+                        <DishPhoto dish={d} size={44} rounded={12} className="row-span-2" />
                         <span className="truncate text-[16px] font-semibold">{d.name}</span>
                         <span className="tnum text-[18px] font-bold">{n}</span>
                         <div className="col-span-2">

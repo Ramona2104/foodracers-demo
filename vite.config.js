@@ -13,5 +13,6 @@ export default defineConfig(({ mode }) => {
     plugins: [react(), tailwindcss(), single ? viteSingleFile() : companionApi(env.ANTHROPIC_API_KEY)],
     define: { __LLM_ENDPOINT__: JSON.stringify(!single) },
     build: single ? { outDir: 'dist-single' } : {},
+    publicDir: single ? false : 'public', // nel file unico non servono copie a parte delle foto originali
   }
 })
