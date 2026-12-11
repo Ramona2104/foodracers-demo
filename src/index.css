@@ -6,6 +6,16 @@
    LAYOUT  barra in alto con le tre viste; dipendente = guida a sinistra + telefono; desktop = griglia di card */
 @import 'tailwindcss';
 
+/* Rubik incluso nel progetto (pacchetto @fontsource-variable/rubik, licenza SIL OFL):
+   niente Google Fonts, così la demo funziona anche senza internet. Solo caratteri latini. */
+@font-face {
+  font-family: 'Rubik';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 300 900;
+  src: url('../node_modules/@fontsource-variable/rubik/files/rubik-latin-wght-normal.woff2') format('woff2-variations');
+}
+
 @theme {
   --font-sans: 'Rubik', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --color-brand: #eb4025;

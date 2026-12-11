@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Bar, Card, CornerBlob, Icon, IconBadge, Label, Tag } from '../components/ui.jsx'
+import { DishArt, RestaurantLogo } from '../components/art.jsx'
 import {
   MONTH_LABEL, TONIGHT, WEEKDAYS, WEEKDAYS_SHORT, company, dishById, dishes, fmtEur, fmtEur0, fmtNum, fmtPct,
   nightsLabel, ordersData, restaurants, toMin,
@@ -57,7 +58,10 @@ export default function Restaurant({ clock, order }) {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <Label>Area ristoratori · {r.area}, Milano</Label>
-          <h1 className="text-[clamp(34px,3.6vw,48px)] font-bold leading-[1.08]">{r.name}</h1>
+          <h1 className="flex items-center gap-4 text-[clamp(34px,3.6vw,48px)] font-bold leading-[1.08]">
+            <RestaurantLogo id={r.id} size={64} />
+            {r.name}
+          </h1>
           <p className="text-[18px] text-muted">
             Le tue sere fisse: <b className="text-ink">{nightsLabel(r.nights)}</b> · commissione Foodracers <b className="text-ink">{fmtPct(r.commission)}</b>
           </p>
@@ -107,7 +111,8 @@ export default function Restaurant({ clock, order }) {
                   <Label className="mb-2">Dettaglio per piatto</Label>
                   <div className="grid gap-2.5">
                     {tonight.rows.map(({ d, n }) => (
-                      <div key={d.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1">
+                      <div key={d.id} className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1">
+                        <DishArt dish={d} size={44} rounded={12} className="row-span-2" />
                         <span className="truncate text-[16px] font-semibold">{d.name}</span>
                         <span className="tnum text-[18px] font-bold">{n}</span>
                         <div className="col-span-2">

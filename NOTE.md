@@ -39,9 +39,12 @@
 
 La grafica riprende la famiglia visiva del sito e dell'app Foodracers, a partire dagli screenshot forniti:
 
-- **Font:** Rubik (Google Fonts), il più vicino al carattere tondo e geometrico del sito.
+- **Font:** Rubik, il più vicino al carattere tondo e geometrico del sito. È incluso nel progetto (pacchetto `@fontsource-variable/rubik`, licenza SIL Open Font License), non caricato da Google Fonts.
 - **Colori ricavati dalle immagini:** rosso `#EB4025` (principale), corallo `#EB6565`, senape `#E5B459`, azzurro `#54AFCE`, grigio chiaro `#F3F3F3` per i riquadri. Il verde resta solo per i tag dieta e gli stati "sicuro".
 - **Forme:** pulsanti e filtri a pillola, card molto arrotondate con ombra morbida, icone bianche su quadrati colorati, macchie organiche negli angoli e dietro lo smartphone. Le macchie sono disegnate da zero in SVG, non copiate.
+- **Loghi dei ristoranti:** cinque loghi originali in SVG (`src/components/art.jsx`), uno per ogni ristorante inventato, ciascuno col suo colore della palette: corallo per Trattoria Rossi, azzurro per Bowl Lab, senape per Osteria del Borgo, verde per Verde Cucina, blu petrolio per Il Pescato. Non riprendono loghi o marchi di attività reali.
+- **Illustrazioni dei piatti:** un'illustrazione SVG originale per ognuno dei 25 piatti, tutte nello stesso stile (piatto o ciotola visti dall'alto, su un riquadro tinto col colore del ristorante). Sono disegnate nel codice, non sono foto. Compaiono nell'elenco dei piatti, nelle risposte del companion, nella scheda del piatto, nell'ordine, nella vista Ristorante e tra i piatti più ordinati della vista Azienda.
+- **Funziona senza internet:** loghi, illustrazioni, font e favicon sono tutti dentro il file pubblicato. La pagina non scarica nulla da siti esterni.
 - **Marchio:** solo la scritta "Foodracers for Business", senza logo. La striscia "concept universitario" resta in cima a ogni pagina.
 
 Per cambiare i colori basta modificare le variabili in `src/index.css` (`--color-brand` e seguenti).

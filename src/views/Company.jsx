@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Bar, Card, CornerBlob, Icon, IconBadge, Label } from '../components/ui.jsx'
+import { DishArt, RestaurantLogo } from '../components/art.jsx'
 import {
   MONTH_LABEL, WEEKDAYS, WEEKDAYS_SHORT, company, dishById, fmtEur, fmtEur0, fmtNum, fmtPct, ordersData, restaurantById,
   restaurants, weekdayOf,
@@ -103,8 +104,9 @@ export default function Company({ budget, setBudget }) {
           <Label className="mb-2 mt-5">Piatti più ordinati</Label>
           <ul className="grid gap-1.5">
             {s.top.map(([id, n]) => (
-              <li key={id} className="flex justify-between gap-3 text-[15px]">
-                <span>
+              <li key={id} className="flex items-center gap-3 text-[15px]">
+                <DishArt dish={dishById[id]} size={40} rounded={11} />
+                <span className="min-w-0 flex-1">
                   {dishById[id].name} <span className="text-muted">· {restaurantById[dishById[id].restaurantId].name}</span>
                 </span>
                 <b className="tnum">{n}</b>
@@ -200,7 +202,12 @@ export default function Company({ budget, setBudget }) {
                 <tbody>
                   {s.byRest.map(({ r, dinners, amount }) => (
                     <tr key={r.id} className="border-b border-line/70">
-                      <td className="py-1.5">Cene · {r.name}</td>
+                      <td className="py-1.5">
+                        <span className="flex items-center gap-2">
+                          <RestaurantLogo id={r.id} size={24} />
+                          Cene · {r.name}
+                        </span>
+                      </td>
                       <td className="tnum py-1.5 text-right">{dinners}</td>
                       <td className="tnum py-1.5 text-right">{fmtEur(amount)}</td>
                     </tr>

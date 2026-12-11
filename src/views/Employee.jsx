@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { CornerBlob, Icon, RoundBlob, Tag } from '../components/ui.jsx'
+import { DishArt, RestaurantLogo } from '../components/art.jsx'
 import {
   ALLERGENS, DIETS, FILTER_TAGS, INTOLERANCES, TASTES, SAMPLE_PROFILE, TONIGHT,
   company, fmtEur, fmtTime, restaurantById, toMin, tonightDishes, tonightRestaurants,
@@ -281,9 +282,12 @@ function Home(props) {
           const list = tonightDishes.filter((d) => d.restaurantId === r.id && filters.every((f) => d.tags.includes(f)))
           return (
             <div key={r.id} className="mt-5">
-              <div className="flex items-baseline justify-between gap-2">
-                <h3 className="text-[17px] font-bold">{r.name}</h3>
-                <span className="text-[13px] text-muted">{r.cuisine}</span>
+              <div className="flex items-center gap-2.5">
+                <RestaurantLogo id={r.id} size={38} />
+                <div className="min-w-0 leading-tight">
+                  <h3 className="text-[17px] font-bold">{r.name}</h3>
+                  <div className="text-[13px] text-muted">{r.cuisine}</div>
+                </div>
               </div>
               {list.length === 0 && <p className="mt-2 text-[14px] text-muted">Nessun piatto con questi filtri.</p>}
               <div className="mt-2 grid gap-2">
@@ -293,11 +297,13 @@ function Home(props) {
                     <button
                       key={d.id}
                       onClick={() => openDish({ dish: d, mods: c.autoMods || [] })}
-                      className={`rounded-[20px] border border-line p-3 text-left shadow-[0_4px_18px_rgba(0,0,0,0.05)] transition hover:border-brand ${c.ok ? 'bg-white' : 'bg-paper'}`}
+                      className={`flex items-start gap-3 rounded-[20px] border border-line p-2.5 text-left shadow-[0_4px_18px_rgba(0,0,0,0.05)] transition hover:border-brand ${c.ok ? 'bg-white' : 'bg-paper'}`}
                     >
+                      <DishArt dish={d} size={66} rounded={16} className={c.ok ? '' : 'opacity-45 grayscale'} />
+                      <div className="min-w-0 flex-1">
                       <div className="flex items-start justify-between gap-3">
-                        <span className={`text-[16px] font-bold leading-snug ${c.ok ? '' : 'text-muted'}`}>{d.name}</span>
-                        <span className="tnum whitespace-nowrap text-[16px] font-bold">{fmtEur(d.price)}</span>
+                        <span className={`min-w-0 text-[16px] font-bold leading-snug ${c.ok ? '' : 'text-muted'}`}>{d.name}</span>
+                        <span className="tnum shrink-0 whitespace-nowrap text-[16px] font-bold">{fmtEur(d.price)}</span>
                       </div>
                       <div className="mt-1 flex flex-wrap items-center gap-1">
                         <span className="mr-1 whitespace-nowrap text-[13px] text-muted">~{d.kcal} kcal</span>
@@ -313,6 +319,7 @@ function Home(props) {
                       {c.ok && c.autoMods?.length > 0 && (
                         <div className="mt-1.5 text-[13px] font-semibold text-leaf">Con «{c.autoMods.join(', ')}» per il tuo profilo</div>
                       )}
+                      </div>
                     </button>
                   )
                 })}
@@ -469,12 +476,18 @@ function PickCard({ pick, budget, onOrder, disabled }) {
   const r = restaurantById[dish.restaurantId]
   return (
     <div className="rounded-[20px] border border-line bg-white p-3 shadow-[0_4px_18px_rgba(0,0,0,0.05)]">
-      <div className="flex items-start justify-between gap-2">
-        <div>
-          <div className="text-[16px] font-bold leading-snug">{dish.name}</div>
-          <div className="text-[13px] font-semibold text-muted">{r.name}</div>
+      <div className="flex items-start gap-3">
+        <DishArt dish={dish} size={76} rounded={18} />
+        <div className="min-w-0 flex-1">
+          <div className="flex items-start justify-between gap-2">
+            <div className="min-w-0 text-[16px] font-bold leading-snug">{dish.name}</div>
+            <div className="tnum shrink-0 whitespace-nowrap text-[16px] font-bold">{fmtEur(dish.price)}</div>
+          </div>
+          <div className="mt-1 flex items-center gap-1.5 text-[13px] font-semibold text-muted">
+            <RestaurantLogo id={r.id} size={20} />
+            {r.name}
+          </div>
         </div>
-        <div className="tnum whitespace-nowrap text-[17px] font-bold">{fmtEur(dish.price)}</div>
       </div>
       <div className="mt-1.5 flex flex-wrap items-center gap-1">
         <span className="mr-1 whitespace-nowrap text-[13px] text-muted">~{dish.kcal} kcal</span>
@@ -529,10 +542,14 @@ function DishSheet({ sheet, profile, consent, budget, cart, order, clock, onClos
   return (
     <div className="absolute inset-0 z-20 flex flex-col justify-end bg-ink/40" onClick={onClose}>
       <div className="rise max-h-[88%] overflow-y-auto rounded-t-[28px] bg-white p-5 no-scrollbar" onClick={(e) => e.stopPropagation()} role="dialog" aria-label={dish.name}>
-        <div className="flex items-start justify-between gap-3">
-          <div>
-            <div className="text-[13px] font-bold text-brand">{r.name}</div>
-            <h3 className="text-[22px] font-bold leading-tight">{dish.name}</h3>
+        <div className="flex items-start gap-3">
+          <DishArt dish={dish} size={92} rounded={20} />
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center gap-1.5 text-[13px] font-bold text-brand">
+              <RestaurantLogo id={r.id} size={20} />
+              {r.name}
+            </div>
+            <h3 className="mt-0.5 text-[22px] font-bold leading-tight">{dish.name}</h3>
           </div>
           <button onClick={onClose} aria-label="Chiudi" className="grid size-10 shrink-0 place-items-center rounded-full bg-paper">
             <Icon name="x" size={18} />
@@ -609,8 +626,9 @@ function OrderScreen({ cart, setCart, order, setOrder, budget, clock, setScreen 
         <>
           <div className="mt-4 grid gap-2">
             {cart.map((it, i) => (
-              <div key={i} className="flex items-start justify-between gap-3 rounded-2xl border border-line p-3">
-                <div>
+              <div key={i} className="flex items-start gap-3 rounded-2xl border border-line p-3">
+                <DishArt dish={it.dish} size={54} rounded={14} />
+                <div className="min-w-0 flex-1">
                   <div className="text-[16px] font-bold leading-snug">{it.dish.name}</div>
                   <div className="text-[13px] text-muted">{restaurantById[it.dish.restaurantId].name}</div>
                   {it.mods.length > 0 && <div className="text-[13px] font-semibold text-leaf">{it.mods.join(', ')}</div>}
@@ -701,8 +719,9 @@ function Confirmation({ order, setOrder, clock, budget, setCart }) {
       </ol>
       <div className="grid gap-2">
         {order.items.map((it, i) => (
-          <div key={i} className="flex justify-between gap-3 border-b border-line pb-2 text-[15px]">
-            <div>
+          <div key={i} className="flex items-center gap-3 border-b border-line pb-2 text-[15px]">
+            <DishArt dish={it.dish} size={46} rounded={12} />
+            <div className="min-w-0 flex-1">
               <div className="font-bold">{it.dish.name}</div>
               <div className="text-[13px] text-muted">
                 {restaurantById[it.dish.restaurantId].name}

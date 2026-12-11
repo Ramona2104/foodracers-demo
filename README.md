@@ -52,6 +52,8 @@ src/
   data/            restaurants.json, dishes.json, company.json, orders.json
   lib/data.js      caricamento dati, allergeni UE, formattazione
   lib/companion.js motore del companion (regole di sicurezza) + chiamata opzionale al modello
+  components/ui.jsx   icone, card, tag e forme decorative
+  components/art.jsx  loghi dei ristoranti e illustrazioni dei piatti (SVG originali)
   views/           Employee.jsx, Restaurant.jsx, Company.jsx
 scripts/
   generate-orders.mjs   genera un mese di ordini finti
