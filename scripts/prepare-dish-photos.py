@@ -18,7 +18,9 @@ QUALITY = 72
 
 # Dove cade il centro del ritaglio quadrato, in orizzontale (0 = sinistra, 1 = destra).
 # Di default al centro; spostato solo dove il piatto non è centrato nella foto.
-FOCUS_X = {"tr1": 0.535, "tr4": 0.38, "vc5": 0.6}
+FOCUS_X = {"tr1": 0.535, "tr4": 0.38, "vc4": 0.64, "vc5": 0.6}
+# Lo stesso in verticale, per le foto in formato ritratto (0 = in alto, 1 = in basso).
+FOCUS_Y = {"ip2": 0.6}
 
 OUT.mkdir(parents=True, exist_ok=True)
 total = 0
@@ -29,7 +31,8 @@ for path in sorted(SRC.glob("*.jpg")):
     side = min(w, h)
     cx = FOCUS_X.get(dish_id, 0.5) * w
     left = int(max(0, min(w - side, cx - side / 2)))
-    top = (h - side) // 2
+    cy = FOCUS_Y.get(dish_id, 0.5) * h
+    top = int(max(0, min(h - side, cy - side / 2)))
     im = im.crop((left, top, left + side, top + side)).resize((SIZE, SIZE), Image.LANCZOS)
     out = OUT / f"{dish_id}.webp"
     im.save(out, "WEBP", quality=QUALITY, method=6)

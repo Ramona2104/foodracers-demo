@@ -1,8 +1,8 @@
-Foto dei piatti - Pexels, licenza gratuita (https://www.pexels.com/license/), tranne tr1 e tr3 (vedi sotto)
-Formato: 800x600 px (4:3), JPEG compresso (tr1: 1200x800, tr3: 986x1472). Nome file = id del piatto.
+Foto dei piatti - 14 da Pexels, licenza gratuita (https://www.pexels.com/license/); 11 fornite a parte, con fonte e licenza da completare (vedi sotto)
+Formato: le foto Pexels sono 800x600 px (4:3); quelle fornite a parte hanno formati diversi. Nome file = id del piatto.
 
 tr1.jpg  Risotto alla milanese  foto fornita a parte per il progetto: fonte e licenza da completare
-tr2.jpg  Cotoletta alla milanese con limone  https://www.pexels.com/photo/6419731/
+tr2.jpg  Cotoletta alla milanese con limone  foto fornita a parte per il progetto: fonte e licenza da completare
 tr3.jpg  Spaghetti al pomodoro  foto fornita a parte per il progetto: fonte e licenza da completare
 tr4.jpg  Minestrone di verdure  https://www.pexels.com/photo/1703272/
 tr5.jpg  Pollo alle erbe con verdure grigliate  https://www.pexels.com/photo/1247677/
@@ -17,12 +17,12 @@ ob3.jpg  Tagliata di manzo, rucola e grana  https://www.pexels.com/photo/3417068
 ob4.jpg  Pici cacio e pepe  https://www.pexels.com/photo/546945/
 ob5.jpg  Lasagna al ragù  https://www.pexels.com/photo/5949900/
 vc1.jpg  Curry di ceci speziato  https://www.pexels.com/photo/9287035/
-vc2.jpg  Zuppa di farro e legumi  https://www.pexels.com/photo/20590322/
-vc3.jpg  Burger di lenticchie  https://www.pexels.com/photo/3607284/
-vc4.jpg  Insalata di quinoa, avocado e noci  https://www.pexels.com/photo/15795823/
+vc2.jpg  Zuppa di farro e legumi  foto fornita a parte per il progetto: fonte e licenza da completare
+vc3.jpg  Burger di lenticchie  foto fornita a parte per il progetto: fonte e licenza da completare
+vc4.jpg  Insalata di quinoa, avocado e anacardi  foto fornita a parte per il progetto: fonte e licenza da completare
 vc5.jpg  Risotto ai funghi  https://www.pexels.com/photo/6406460/
-ip1.jpg  Spaghetti alle vongole  https://www.pexels.com/photo/17243891/
-ip2.jpg  Branzino alla griglia con insalata  https://www.pexels.com/photo/8696559/
-ip3.jpg  Salmone al forno con patate e limone  https://www.pexels.com/photo/5741440/
-ip4.jpg  Frittura di calamari e gamberi  https://www.pexels.com/photo/5335919/
-ip5.jpg  Tartare di tonno e avocado  https://www.pexels.com/photo/34902500/
+ip1.jpg  Spaghetti alle vongole  foto fornita a parte per il progetto: fonte e licenza da completare
+ip2.jpg  Branzino alla griglia con limone  foto fornita a parte per il progetto: fonte e licenza da completare
+ip3.jpg  Salmone al forno con patate e limone  foto fornita a parte per il progetto: fonte e licenza da completare (nella foto c'è la filigrana "Ricette al Volo")
+ip4.jpg  Frittura di calamari  foto fornita a parte per il progetto: fonte e licenza da completare (nella foto originale c'è la filigrana "GZ" di GialloZafferano)
+ip5.jpg  Tartare di tonno, avocado e mango  foto fornita a parte per il progetto: fonte e licenza da completare
