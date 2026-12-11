@@ -53,12 +53,13 @@ export default function Employee(props) {
   const [screen, setScreen] = useState('home')
   const [sheet, setSheet] = useState(null) // { dish, mods }
   const [cart, setCart] = useState([])
-  const [dismissed, setDismissed] = useState([]) // notifiche già aperte o chiuse
+  const [dismissed, setDismissed] = useState([]) // notifiche già aperte o chiuse (per ogni salto d'orario)
 
   const current = screen
   const reminder = activeReminder(props)
+  const bannerKey = `${props.timeJump}:${reminder}` // dopo un salto d'orario la notifica può ricomparire
   const openReminder = () => {
-    setDismissed((d) => [...d, reminder])
+    setDismissed((d) => [...d, bannerKey])
     setSheet(null)
     setScreen('home')
     setTimeout(() => {
@@ -140,8 +141,8 @@ export default function Employee(props) {
                 }}
               />
             )}
-            {reminder && !dismissed.includes(reminder) && (
-              <ReminderBanner kind={reminder} clock={props.clock} onOpen={openReminder} onClose={() => setDismissed((d) => [...d, reminder])} />
+            {reminder && !dismissed.includes(bannerKey) && (
+              <ReminderBanner kind={reminder} clock={props.clock} onOpen={openReminder} onClose={() => setDismissed((d) => [...d, bannerKey])} />
             )}
           </div>
         </Phone>
@@ -221,10 +222,12 @@ function TabBar({ screen, setScreen, badge }) {
 /* ---------- Schermata "Stasera" ---------- */
 
 function Home(props) {
-  const { clock, budget, order, consent, profile, openDish, setScreen } = props
+  const { clock, presentation, budget, order, consent, profile, openDish, setScreen } = props
   const [filters, setFilters] = useState([])
   const left = DEADLINE - clock
-  const closed = left <= 0
+  const pastDeadline = left <= 0
+  // In modalità presentazione l'orario non blocca mai l'ordine
+  const closed = pastDeadline && !presentation
 
   const toggle = (t) => setFilters((f) => (f.includes(t) ? f.filter((x) => x !== t) : [...f, t]))
 
@@ -244,8 +247,9 @@ function Home(props) {
           <div className="rounded-[20px] bg-paper p-3">
             <div className="text-[12px] font-medium text-muted">Ordina entro le 18:30</div>
             <div className="tnum text-[22px] font-bold">
-              {closed ? 'Chiuso' : left >= 60 ? `${Math.floor(left / 60)} h ${left % 60} min` : `${left} min`}
+              {pastDeadline ? 'Chiuso' : left >= 60 ? `${Math.floor(left / 60)} h ${left % 60} min` : `${left} min`}
             </div>
+            {pastDeadline && presentation && !order && <div className="text-[11px] font-medium leading-tight text-muted">Demo: puoi ordinare lo stesso</div>}
           </div>
         </div>
         <div className="relative mt-2 flex items-center gap-2 rounded-full border border-line px-3 py-2 text-[14px] font-medium text-ink">
@@ -523,14 +527,14 @@ function CartBar({ cart, budget, onOpen }) {
 
 /* ---------- Scheda piatto con modifiche consentite ---------- */
 
-function DishSheet({ sheet, profile, consent, budget, cart, order, clock, onClose, onAdd }) {
+function DishSheet({ sheet, profile, consent, budget, cart, order, clock, presentation, onClose, onAdd }) {
   const { dish } = sheet
   const [mods, setMods] = useState(sheet.mods)
   const r = restaurantById[dish.restaurantId]
   const check = checkDish(dish, profile, consent)
   const spent = cart.reduce((s, i) => s + i.dish.price, 0)
   const over = spent + dish.price > budget
-  const closed = clock >= DEADLINE
+  const closed = !presentation && clock >= DEADLINE
   const blocked = blockedAllergens(profile, consent)
 
   let reason = null
@@ -604,9 +608,9 @@ function DishSheet({ sheet, profile, consent, budget, cart, order, clock, onClos
 
 /* ---------- Ordine e stato ---------- */
 
-function OrderScreen({ cart, setCart, order, setOrder, budget, clock, setScreen }) {
+function OrderScreen({ cart, setCart, order, setOrder, budget, clock, presentation, setScreen }) {
   const total = cart.reduce((s, i) => s + i.dish.price, 0)
-  const closed = clock >= DEADLINE
+  const closed = !presentation && clock >= DEADLINE
 
   if (order) return <Confirmation order={order} setOrder={setOrder} clock={clock} budget={budget} setCart={setCart} />
 

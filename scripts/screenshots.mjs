@@ -29,6 +29,8 @@ const shot = async (name) => {
 }
 const phone = page.locator('#phone-scroll')
 
+// Ora reale del computer fissata a un orario di pranzo: la demo parte comunque alle 17:45 (modalità presentazione)
+await page.clock.install({ time: new Date('2026-12-11T13:00:00+01:00') })
 await page.goto(url + '/#dipendente')
 await page.waitForLoadState('networkidle')
 
@@ -71,7 +73,9 @@ await page.locator('#companion').getByRole('button', { name: 'Ordina per le 20:3
 await page.getByRole('button', { name: /Aggiungi all.ordine/ }).click()
 await page.getByRole('button', { name: /vai all.ordine/ }).click()
 await page.locator('#phone-scroll').getByRole('button', { name: 'Ordina per le 20:30' }).click()
-await page.getByRole('button', { name: '18:31' }).click()
+// Salto d'orario dal menu discreto dell'orologio
+await page.locator('#clock-button').click()
+await page.locator('#clock-menu').getByRole('menuitem', { name: /^19:30/ }).click()
 await shot('06-ordine-confermato')
 
 // 3. Vista Ristorante

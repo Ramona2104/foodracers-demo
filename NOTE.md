@@ -7,8 +7,8 @@
 | Navigazione, filtri, profilo My Diet, carrello, ordine, budget | Funzionanti, ma solo in memoria (si azzerano ricaricando o con "Ripristina") |
 | Companion IA | Motore locale a regole. Il testo da modello linguistico è opzionale (vedi README) |
 | Ristoranti, piatti, azienda, ordini | Inventati: `src/data/*.json` |
-| Orario | Simulato ("Simula orario" in alto). La demo è ambientata giovedì 10 dicembre 2026 |
-| Stato dell'ordine | Dipende dall'orologio demo: prima delle 18:30 ricevuto, fino alle 20:05 in preparazione, fino alle 20:30 in consegna, poi consegnato |
+| Orario | Modalità presentazione di default: l'orologio parte alle 17:45 e avanza normalmente, qualunque sia l'ora vera; cliccandolo si salta a 17:30, 17:45, 18:15, 19:30, 20:10 o all'ora reale. La demo è ambientata giovedì 10 dicembre 2026 |
+| Stato dell'ordine | Dipende dall'orologio demo: prima delle 18:30 ricevuto, fino alle 20:05 in preparazione, fino alle 20:30 in consegna, poi consegnato. In modalità presentazione si può ordinare anche dopo le 18:30; con l'ora reale no |
 | Fattura, "Scarica PDF" | Anteprima calcolata dagli ordini. Il download è simulato |
 | Consenso GDPR | Schermata dimostrativa, nessuna informativa legale completa |
 | Promemoria serale | Simulato: notifica disegnata dentro il telefono, legata all'orologio demo. Nessuna notifica push reale |
