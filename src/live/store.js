@@ -277,7 +277,7 @@ async function loadTotals() {
       fullName: cfg.fullName || r.name,
       students: r.students,
       goalEur: r.goal_eur,
-      logo: r.logo_url ?? cfg.logo ?? null,
+      logo: cfg.logo ?? r.logo_url ?? null, // i loghi si gestiscono da src/config.js
       donatedEur: Number(r[donatedCol]),
       supporters: Number(r.supporters),
     }

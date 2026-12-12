@@ -34,10 +34,18 @@ export function Reward() {
 const VOTE_KEY = 'unavinta:vote'
 const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/
 
-function LogoSlot({ srcs, alt }) {
+function LogoSlot({ srcs, alt, tile = 'white' }) {
   const [i, setI] = useState(0)
-  if (i >= srcs.length) return <span className="logo-slot logo-slot-text">{alt}</span>
-  return <img className="logo-slot" src={srcs[i]} alt={alt} height="88" loading="lazy" onError={() => setI(i + 1)} />
+  const isPlaceholder = i >= srcs.length || srcs[i].endsWith('.svg')
+  return (
+    <span className={`logo-tile logo-tile-${isPlaceholder ? 'none' : tile}`}>
+      {i >= srcs.length ? (
+        <span className="logo-slot logo-slot-text">{alt}</span>
+      ) : (
+        <img className="logo-slot" src={srcs[i]} alt={alt} height="88" loading="lazy" onError={() => setI(i + 1)} />
+      )}
+    </span>
+  )
 }
 
 function CauseVote() {

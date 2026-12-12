@@ -271,7 +271,7 @@ end $$;
 -- ---------------------------------------------------------------------
 
 insert into public.universities (slug, name, students, goal_eur, logo_url, seed_donated_eur, seed_supporters, sort_order) values
-  ('iulm',        'IULM',         6000, 18000,  '/logos/logo-iulm-oro.png',        2473, 214, 1),
+  ('iulm',        'IULM',         6000, 18000,  '/logos/logo-iulm-bianco.png',     2473, 214, 1),
   ('bocconi',     'Bocconi',     15000, 45000,  '/logos/logo-bocconi-bianco.png',  6182, 388, 2),
   ('cattolica',   'Cattolica',   30000, 90000,  '/logos/logo-cattolica-bianco.png',9450, 301, 3),
   ('polimi',      'Politecnico', 47000, 141000, '/logos/logo-polimi-bianco.png',  15886, 452, 4),

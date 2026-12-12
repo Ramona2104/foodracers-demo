@@ -19,7 +19,7 @@ const GOAL_PER_STUDENT_EUR = 3
 
 const universities = [
   // slug = valore del parametro ?ateneo= nel QR di ogni ateneo
-  { slug: 'iulm', name: 'IULM', fullName: 'Università IULM', students: 6000, seedDonatedEur: 2473, seedSupporters: 214, logo: '/logos/logo-iulm-oro.png' },
+  { slug: 'iulm', name: 'IULM', fullName: 'Università IULM', students: 6000, seedDonatedEur: 2473, seedSupporters: 214, logo: '/logos/logo-iulm-bianco.png' },
   { slug: 'bocconi', name: 'Bocconi', fullName: 'Università Bocconi', students: 15000, seedDonatedEur: 6182, seedSupporters: 388, logo: '/logos/logo-bocconi-bianco.png' },
   { slug: 'cattolica', name: 'Cattolica', fullName: 'Università Cattolica del Sacro Cuore', students: 30000, seedDonatedEur: 9450, seedSupporters: 301, logo: '/logos/logo-cattolica-bianco.png' },
   { slug: 'polimi', name: 'Politecnico', fullName: 'Politecnico di Milano', students: 47000, seedDonatedEur: 15886, seedSupporters: 452, logo: '/logos/logo-polimi-bianco.png' },
@@ -303,8 +303,8 @@ export const CONFIG = {
     equationResult: 'Azioni che cambiano il mondo',
     logos: [
       // Prima prova il logo ufficiale (png), poi il segnaposto svg
-      { srcs: ['/logos/rotary-distretto-2041.png', '/logos/rotary-distretto-2041.svg'], alt: 'Rotary Distretto 2041' },
-      { srcs: ['/logos/rotaract.png', '/logos/rotaract.svg'], alt: 'Rotaract' },
+      { srcs: ['/logos/rotary-distretto-2041.png', '/logos/rotary-distretto-2041.svg'], alt: 'Rotary Distretto 2041', tile: 'blue' }, // logo bianco: va su fondo blu
+      { srcs: ['/logos/rotaract.png', '/logos/rotaract.svg'], alt: 'Rotaract', tile: 'white' },
     ],
     // Resta visibile finché la partnership non è confermata
     rotaractConfirmed: false,

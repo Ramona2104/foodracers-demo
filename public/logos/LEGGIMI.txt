@@ -1,7 +1,7 @@
 LOGHI · basta copiare i file qui con questi nomi esatti: la pagina li usa da sola.
 
 Atenei (trasparenti, pensati per stare su blu):
-  logo-iulm-oro.png, logo-bocconi-bianco.png, logo-cattolica-bianco.png, logo-polimi-bianco.png
+  logo-iulm-bianco.png, logo-bocconi-bianco.png, logo-cattolica-bianco.png, logo-polimi-bianco.png
   Se un file manca, la classifica mostra il nome dell'ateneo.
 
 Header e footer (entrambi presenti → sostituiscono il riquadro «Logo Rotary Distretto 2041 + End Polio Now»):
