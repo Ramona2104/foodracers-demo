@@ -7,8 +7,24 @@ import { ThankYou } from './ThankYou'
 
 export const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/
 
+// Anteprima aperta come file (doppio clic sull'HTML, senza server): niente pagina segnaposto da raggiungere
+const IS_FILE = typeof window !== 'undefined' && window.location.protocol === 'file:'
+
+/** Nella scheda già aperta scrive la pagina donazioni simulata (solo per l'anteprima da file). */
+function writeSimulatedDonation(win, ref) {
+  try {
+    win.document.title = 'Pagina donazioni (simulata)'
+    win.document.body.innerHTML = `<main style="font:16px/1.55 system-ui,sans-serif;max-width:560px;margin:32px auto;padding:24px;color:#1a1a1a">
+      <p style="display:inline-block;background:#F7A81B;font-weight:700;padding:4px 10px;border-radius:999px;font-size:.8rem">PROTOTIPO</p>
+      <h1 style="color:#17458F;font-size:1.5rem">Qui si aprirà la pagina donazioni ufficiale del Rotary</h1>
+      <p>Nel prototipo nessun pagamento è reale e questa pagina non raccoglie dati.</p>
+      <p>Codice di riferimento ricevuto: <code style="background:#eef3fa;padding:2px 6px;word-break:break-all">${ref}</code></p>
+      <p>Puoi chiudere questa scheda e tornare alla landing.</p></main>`
+  } catch { /* ignore */ }
+}
+
 export function buildDonationUrl(ref) {
-  const u = new URL(CONFIG.donationUrl, window.location.origin)
+  const u = new URL(CONFIG.donationUrl, IS_FILE ? 'https://anteprima.invalid' : window.location.origin)
   u.searchParams.set('ref', ref)
   return u.toString()
 }
@@ -88,7 +104,10 @@ export function Donate({ uni, onUniChange, donation, onDonated, listResult }) {
         utmCampaign: PARAMS.utmCampaign,
       })
       const url = buildDonationUrl(res.id)
-      if (win && !win.closed) win.location.href = url
+      if (win && !win.closed) {
+        if (IS_FILE && !/^https?:/.test(CONFIG.donationUrl)) writeSimulatedDonation(win, res.id)
+        else win.location.href = url
+      }
       // «completed» lato landing: intento salvato e utente inviato al Rotary. La conferma vera arriva da confirmDonation (server).
       track('donation_completed', { ateneo: uni, amount_eur: amount, ref: res.id, saved: res.saved, redirected: Boolean(win), confirmed: false })
       onDonated({ slug: uni, name: nameOf(uni), amountEur: amount, ref: res.id, saved: res.saved, url, popupBlocked: !win })
